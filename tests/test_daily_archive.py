@@ -47,6 +47,8 @@ def archive_env(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "DAILY_DIR", out_dir / "daily")
     monkeypatch.setattr(archive, "DIM_PATH", out_dir / "stations_dim.csv")
     monkeypatch.setattr(archive, "TOTALS_PATH", out_dir / "daily_totals.csv")
+    monkeypatch.setattr(archive.repo_snapshot, "SNAPSHOT_PATH", out_dir.parent / "current" / "sockets_latest.csv")
+    monkeypatch.setattr(archive.repo_snapshot, "MANIFEST_PATH", out_dir.parent / "current" / "manifest.json")
     return data_dir, out_dir
 
 
@@ -63,13 +65,13 @@ def write_snapshot(data_dir, payload, snapshot_id):
         "storage_path": str(data_dir / filename),
         "sha256_hash": hashlib.sha256(raw).hexdigest(),
         "station_count": len(payload["data"]),
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "timestamp_utc": datetime.strptime(snapshot_id[:15], "%Y%m%d_%H%M%S").replace(tzinfo=timezone.utc).isoformat(),
     }
     (data_dir / "latest_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
 def build_on(data_dir, day):
-    return archive.build_archive(data_dir=data_dir, now=datetime(*day, 9, 0, tzinfo=timezone.utc))
+    return archive.build_archive(data_dir=data_dir, now=datetime(*day, 23, 0, tzinfo=timezone.utc))
 
 
 def test_archive_date_uses_istanbul_time():
@@ -150,13 +152,15 @@ def test_delisted_station_keeps_its_last_seen(archive_env):
     assert dimension.loc["20", "last_seen"] == "2026-11-26"
 
 
-def test_rerun_on_same_day_replaces_rather_than_duplicates(archive_env):
+def test_rerun_on_same_day_requires_explicit_revision(archive_env):
     data_dir, out_dir = archive_env
 
     write_snapshot(data_dir, make_payload(20), "20261124_090000_aaa")
     build_on(data_dir, (2026, 11, 24))
     write_snapshot(data_dir, make_payload(22), "20261124_170000_ddd")
-    build_on(data_dir, (2026, 11, 24))
+    with pytest.raises(ValueError, match="explicit revision"):
+        build_on(data_dir, (2026, 11, 24))
+    archive.build_archive(data_dir, now=datetime(2026, 11, 24, 23, tzinfo=timezone.utc), allow_revision=True)
 
     totals = pd.read_csv(out_dir / "daily_totals.csv")
     assert len(totals) == 1

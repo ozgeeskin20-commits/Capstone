@@ -88,6 +88,8 @@ def test_auto_collection_returns_existing_fresh_manifest(tmp_path):
 
 
 def test_auto_collection_falls_back_to_stale_when_collection_fails(tmp_path, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_ALLOW_LIVE_COLLECTION", "true")
+    monkeypatch.setenv("EPDK_COLLECTION_ENABLED", "true")
     storage = LocalStorageAdapter(base_dir=tmp_path)
     stale_manifest = {
         "snapshot_id": "test_stale_123",

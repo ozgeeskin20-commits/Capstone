@@ -28,6 +28,7 @@ name. Only the licensed network operator's title and licence number are kept.
 
 import json
 import os
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -85,8 +86,11 @@ def write_snapshot(
     frame.to_csv(temp_snapshot, index=False, encoding="utf-8", lineterminator="\n")
     os.replace(temp_snapshot, snapshot_path)
 
+    snapshot_bytes = snapshot_path.read_bytes()
+
     timestamp = source_manifest.get("timestamp_utc") or datetime.now(timezone.utc).isoformat()
     manifest = {
+        "schema_version": 2,
         "status": "success",
         "snapshot_id": source_manifest.get("snapshot_id", ""),
         "timestamp_utc": timestamp,
@@ -96,6 +100,8 @@ def write_snapshot(
         "row_count": int(len(frame)),
         "filename": snapshot_path.name,
         "source_sha256": source_manifest.get("sha256_hash", ""),
+        "csv_sha256": hashlib.sha256(snapshot_bytes).hexdigest(),
+        "csv_size_bytes": len(snapshot_bytes),
         "columns": SNAPSHOT_COLUMNS,
         "note": (
             "Current observation only; overwritten daily. The dated series is in data/archive/."
@@ -138,7 +144,37 @@ def read_manifest(
     if not isinstance(manifest, dict) or manifest.get("status") != "success":
         return None
 
+    # The source checksum identifies the raw JSON, not this derived CSV.
+    # Legacy manifests remain readable after structural/count validation, but
+    # must not be described as checksum-verified.
+    try:
+        content = snapshot_path.read_bytes()
+        expected_hash = manifest.get("csv_sha256")
+        if manifest.get("schema_version", 1) >= 2:
+            if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+                return None
+            if not isinstance(manifest.get("csv_size_bytes"), int) or manifest["csv_size_bytes"] < 0:
+                return None
+        if expected_hash and hashlib.sha256(content).hexdigest() != expected_hash:
+            return None
+        if "csv_size_bytes" in manifest and len(content) != manifest["csv_size_bytes"]:
+            return None
+        from io import BytesIO
+        frame = pd.read_csv(BytesIO(content), dtype={"station_id": str, "socket_id": str})
+        if list(frame.columns) != SNAPSHOT_COLUMNS:
+            return None
+        counts = {
+            "row_count": len(frame),
+            "station_count": frame["station_id"].dropna().nunique(),
+            "socket_count": frame["socket_id"].dropna().nunique(),
+        }
+        if any(int(manifest.get(key, -1)) != count for key, count in counts.items()):
+            return None
+    except (OSError, ValueError, TypeError, KeyError, pd.errors.ParserError):
+        return None
+
     resolved = dict(manifest)
+    resolved["csv_integrity_verified"] = bool(expected_hash)
     resolved["storage_path"] = str(snapshot_path.resolve())
     resolved["filename"] = snapshot_path.name
     return resolved

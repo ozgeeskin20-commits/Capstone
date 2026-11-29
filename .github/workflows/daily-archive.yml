@@ -42,7 +42,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Check verified observation for today
+        id: archive-check
+        run: |
+          complete=$(python -m src.archive.daily_archive --check-today)
+          echo "complete=$complete" >> "$GITHUB_OUTPUT"
+
       - name: Collect EPDK snapshot
+        if: steps.archive-check.outputs.complete != 'true'
         env:
           EPDK_COLLECTION_ENABLED: "true"
           STORAGE_BACKEND: local
@@ -50,9 +57,11 @@ jobs:
         run: python -m src.collector.run_collector
 
       - name: Build daily archive
+        if: steps.archive-check.outputs.complete != 'true'
         run: python -m src.archive.daily_archive
 
       - name: Commit archive
+        if: steps.archive-check.outputs.complete != 'true'
         run: |
           git config user.name "epdk-archive-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

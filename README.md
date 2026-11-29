@@ -22,13 +22,29 @@ No specific future feature list is approved. See the [scope](docs/PROJECT_SCOPE.
 
 ## Current status and planned work
 
-The repository contains an initial documentation and governance baseline. Application development has not started in this repository, and no repository-integrated EPDK pipeline exists. All capabilities above are planned and depend on data availability and future design decisions.
+The repository contains a Streamlit dashboard, the EPDK collector, and a GitHub Actions workflow that builds dated derived CSV archives. New builds preserve daily operator attribution and exact observed power levels. Earlier compact files lack that detail and cannot be reconstructed from totals. The dashboard provides a two-date station comparison; an observation is not an installation or closure date.
 
-The team reports an existing external Google Colab proof of concept that collects EPDK API data and saves outputs to Google Drive. It is not integrated into this repository or independently reviewed, and is not a selected production architecture. Its implementation, quality and historical coverage remain unverified.
+The earlier external Colab proof of concept is distinct from the repository-integrated pipeline; its historical coverage has not been established.
 
 ## Technology stack and setup
 
-The application technology stack has not been selected. Installation and setup instructions, technical details, and testing guidance will be added in later development phases.
+The current implementation uses Python, Pandas, Streamlit and Plotly. From the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The dashboard reads the newest stored observation by default. Stale/missing data, refreshes and the reload button do **not** enable live collection. Authorized local live collection requires both `DASHBOARD_ALLOW_LIVE_COLLECTION=true` and `EPDK_COLLECTION_ENABLED=true`; keep both unset in hosted deployments. The standalone collector retains its explicit collection gate.
+
+The existing workflow target is 08:40 UTC (11:40 Europe/Istanbul), not 09:00. Execution is not an exact-time guarantee. A complete verified day is skipped before collection. See [archive format and operating notes](docs/ARCHIVE_FORMAT.md) for quality thresholds, revisions, historical gaps and recovery.
+
+```sh
+python -m compileall -q app.py src tests
+python -m pytest -q -p no:cacheprovider
+```
+
+Tests use temporary observations and prohibit live EPDK requests. An optional real-data test is skipped when its specific local snapshot is absent.
 
 ## Repository structure
 
@@ -37,11 +53,13 @@ The application technology stack has not been selected. Installation and setup i
 - [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): ownership and third-party notices.
 - [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md), [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md), and [docs/PRODUCT_REFERENCE.md](docs/PRODUCT_REFERENCE.md): scope, data and benchmark context.
 - [Project memory index](docs/project-memory/README.md): requirements, open questions, session history, risks and issue governance.
-- [Architecture overview](docs/architecture/ARCHITECTURE_OVERVIEW.md) and [ADR template](docs/architecture/decisions/ADR-000-TEMPLATE.md): decision process; no architecture has been selected.
+- [Architecture overview](docs/architecture/ARCHITECTURE_OVERVIEW.md) and [ADR template](docs/architecture/decisions/ADR-000-TEMPLATE.md): decision process. Existing ADR statuses and unresolved approval records require separate review; implementation is not approval evidence.
 
 ## Data sources and limitations
 
-The planned EPDK sources are charging service market statistics, the charging network operator (SAİ) license list, and the [charging stations API](https://apigateway.epdk.gov.tr/sarjIstasyonlari?swagger). None is integrated. Access methods, coverage, freshness, quality and usage rights must be assessed. A single snapshot cannot independently establish historical monthly installation counts. See [data sources](docs/DATA_SOURCES.md).
+The collector uses the [charging stations gateway](https://apigateway.epdk.gov.tr/sarjIstasyonlari?swagger). Market statistics and the SAİ license list remain separate source candidates. Permissions, completeness, schema, freshness and power units must not be inferred from successful requests. A single observation cannot establish historical installation counts. See [data sources](docs/DATA_SOURCES.md).
+
+The scheduled job publishes derived records only. This does not certify older contents: `_local_data_yedek/` already contains a raw backup and needs a separate data-sharing review. No existing data or Git history is removed by these changes.
 
 ## License
 

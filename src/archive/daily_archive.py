@@ -24,8 +24,10 @@ Usage:
 """
 
 import gzip
+import hashlib
 import json
 import os
+import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -35,6 +37,7 @@ import pandas as pd
 from src.archive import repo_snapshot
 from src.data_loader import load_dataset
 from src.validator import validate_charging_dataset
+from src.metrics import detect_socket_conflicts
 
 TZ_ISTANBUL = timezone(timedelta(hours=3))
 
@@ -64,6 +67,12 @@ FACT_COLUMNS = [
     "ac_socket_count",
     "dc_socket_count",
     "total_power_kw",
+    "conflicting_socket_count",
+    "unknown_socket_count",
+    "excluded_power_socket_count",
+    "missing_power_socket_count",
+    "operator_license_no",
+    "operator_name",
 ]
 
 # Never written to the archive: may contain a natural person's name (KVKK).
@@ -74,6 +83,17 @@ def archive_date(now: Optional[datetime] = None) -> str:
     """Returns the archive day label in Europe/Istanbul time."""
     moment = now or datetime.now(timezone.utc)
     return moment.astimezone(TZ_ISTANBUL).strftime("%Y-%m-%d")
+
+
+def snapshot_time(manifest: Dict[str, Any]) -> datetime:
+    """A date label must come from the observation, not a later archive build."""
+    value = manifest.get("timestamp_utc") or manifest.get("snapshot_timestamp")
+    if not isinstance(value, str):
+        raise ValueError("Snapshot collection timestamp is missing.")
+    moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if moment.tzinfo is None:
+        raise ValueError("Snapshot collection timestamp must include a timezone.")
+    return moment.astimezone(timezone.utc)
 
 
 def read_latest_manifest(data_dir: Path) -> Dict[str, Any]:
@@ -113,6 +133,37 @@ def load_validated_frame(snapshot_path: Path) -> pd.DataFrame:
     return validated_df
 
 
+def archive_sockets(df: pd.DataFrame) -> pd.DataFrame:
+    """One deterministic socket entity; never select a conflicting value by row order."""
+    columns = ["socket_id", "station_id", "socket_type_normalized", "_power", "_power_conflict"]
+    if df.empty or "socket_id" not in df.columns:
+        return pd.DataFrame(columns=columns)
+    frame = df.dropna(subset=["socket_id", "station_id"]).copy()
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    ownership = frame.groupby("socket_id")["station_id"].nunique()
+    if (ownership > 1).any():
+        raise ValueError("A socket belongs to multiple station IDs; archive not published.")
+    conflicts = detect_socket_conflicts(frame)
+    for name in ("socket_type_normalized", "power_kw_normalized"):
+        if name not in frame:
+            frame[name] = pd.NA
+    # first() only selects values after ambiguity has been identified below.
+    sockets = frame.groupby("socket_id", sort=True).agg(
+        station_id=("station_id", "first"),
+        socket_type_normalized=("socket_type_normalized", "first"),
+        _power=("power_kw_normalized", "first"),
+    ).reset_index()
+    sockets["station_id"] = sockets["station_id"].astype(str)
+    types = sockets["socket_type_normalized"].fillna("Bilinmeyen")
+    types = types.where(types.isin(["AC", "DC", "Çelişkili"]), "Bilinmeyen")
+    sockets["socket_type_normalized"] = types.mask(sockets["socket_id"].isin(conflicts["type"]), "Çelişkili")
+    sockets["_power_conflict"] = sockets["socket_id"].isin(conflicts["power"])
+    sockets["_power"] = pd.to_numeric(sockets["_power"], errors="coerce")
+    sockets.loc[sockets["_power_conflict"], "_power"] = float("nan")
+    return sockets[columns]
+
+
 def build_station_facts(df: pd.DataFrame) -> pd.DataFrame:
     """
     Aggregates the socket-level frame to one row per station.
@@ -126,43 +177,36 @@ def build_station_facts(df: pd.DataFrame) -> pd.DataFrame:
     frame = df.dropna(subset=["station_id"]).copy()
     frame["station_id"] = frame["station_id"].astype(str)
 
-    if "socket_id" in frame.columns:
-        with_socket = frame.dropna(subset=["socket_id"]).drop_duplicates(subset=["station_id", "socket_id"])
-    else:
-        with_socket = frame.iloc[0:0]
-
-    types = (
-        with_socket["socket_type_normalized"]
-        if "socket_type_normalized" in with_socket.columns
-        else pd.Series(dtype=object)
-    )
-    powers = (
-        pd.to_numeric(with_socket["power_kw_normalized"], errors="coerce")
-        if "power_kw_normalized" in with_socket.columns
-        else pd.Series(dtype=float)
-    )
-
-    measures = pd.DataFrame(
-        {
-            "station_id": with_socket["station_id"],
-            "_is_ac": (types == "AC").astype(int) if len(types) else 0,
-            "_is_dc": (types == "DC").astype(int) if len(types) else 0,
-            "_power": powers if len(powers) else 0.0,
-        }
-    )
+    measures = archive_sockets(frame)
+    types = measures["socket_type_normalized"]
+    measures["_is_ac"] = (types == "AC").astype(int)
+    measures["_is_dc"] = (types == "DC").astype(int)
+    measures["_is_conflict"] = (types == "Çelişkili").astype(int)
+    measures["_is_unknown"] = (types == "Bilinmeyen").astype(int)
+    measures["_missing_power"] = (measures["_power"].isna() & ~measures["_power_conflict"].astype(bool)).astype(int)
 
     grouped = measures.groupby("station_id", dropna=False).agg(
         socket_count=("station_id", "size"),
         ac_socket_count=("_is_ac", "sum"),
         dc_socket_count=("_is_dc", "sum"),
         total_power_kw=("_power", "sum"),
+        conflicting_socket_count=("_is_conflict", "sum"),
+        unknown_socket_count=("_is_unknown", "sum"),
+        excluded_power_socket_count=("_power_conflict", "sum"),
+        missing_power_socket_count=("_missing_power", "sum"),
     )
 
     all_stations = pd.DataFrame({"station_id": frame["station_id"].drop_duplicates()})
     facts = all_stations.merge(grouped, on="station_id", how="left")
-    for column in ("socket_count", "ac_socket_count", "dc_socket_count"):
+    count_columns = [c for c in FACT_COLUMNS if c.endswith("_count")]
+    for column in count_columns:
         facts[column] = facts[column].fillna(0).astype(int)
     facts["total_power_kw"] = facts["total_power_kw"].fillna(0.0).round(2)
+    attributes = build_station_attributes(df)
+    facts = facts.merge(attributes[["station_id", "operator_license_no", "operator_name"]], on="station_id", validate="one_to_one")
+    classified = facts[["ac_socket_count", "dc_socket_count", "conflicting_socket_count", "unknown_socket_count"]].sum(axis=1)
+    if not classified.equals(facts["socket_count"]):
+        raise ValueError("Socket categories do not reconcile.")
 
     return facts[FACT_COLUMNS].sort_values("station_id").reset_index(drop=True)
 
@@ -179,8 +223,28 @@ def build_station_attributes(df: pd.DataFrame) -> pd.DataFrame:
         if column not in frame.columns:
             frame[column] = pd.NA
 
-    attributes = frame[attribute_columns].drop_duplicates(subset=["station_id"], keep="first")
+    if (frame.groupby("station_id")[attribute_columns[1:]].nunique(dropna=True) > 1).any().any():
+        raise ValueError("Conflicting station attributes; archive not published.")
+
+    # There is at most one known value per attribute after the conflict check;
+    # prefer it over a missing value without depending on row order.
+    attributes = frame.groupby("station_id", sort=True)[attribute_columns[1:]].first().reset_index()
     return attributes.sort_values("station_id").reset_index(drop=True)
+
+
+def build_power_facts(df: pd.DataFrame, attributes: pd.DataFrame) -> pd.DataFrame:
+    """Preserve observed numeric power levels per operator and type for each day.
+
+    No physical unit is asserted. Conflicting/missing powers remain NA; their
+    sockets are counted but do not contribute to a numeric power sum.
+    """
+    sockets = archive_sockets(df)
+    keys = ["operator_license_no", "operator_name", "socket_type_normalized", "power_kw"]
+    if sockets.empty:
+        return pd.DataFrame(columns=keys + ["socket_count"])
+    sockets = sockets.merge(attributes[["station_id", "operator_license_no", "operator_name"]], on="station_id", validate="many_to_one")
+    sockets = sockets.rename(columns={"_power": "power_kw"})
+    return sockets.groupby(keys, dropna=False, sort=True).size().rename("socket_count").reset_index()
 
 
 def update_dimension(attributes: pd.DataFrame, day: str, dim_path: Optional[Path] = None) -> pd.DataFrame:
@@ -200,6 +264,9 @@ def update_dimension(attributes: pd.DataFrame, day: str, dim_path: Optional[Path
         existing = pd.read_csv(dim_path, dtype={"station_id": str})
     else:
         existing = pd.DataFrame(columns=DIM_COLUMNS)
+
+    if not existing.empty and existing["last_seen"].dropna().max() > day:
+        raise ValueError("Backdated archive would regress last_seen; rebuild history in date order.")
 
     merged = existing.set_index("station_id") if not existing.empty else pd.DataFrame(columns=DIM_COLUMNS[1:])
     if not merged.empty:
@@ -246,6 +313,10 @@ def build_totals_row(facts: pd.DataFrame, day: str, attributes: pd.DataFrame, ma
         "socket_count": int(facts["socket_count"].sum()),
         "ac_socket_count": int(facts["ac_socket_count"].sum()),
         "dc_socket_count": int(facts["dc_socket_count"].sum()),
+        "conflicting_socket_count": int(facts["conflicting_socket_count"].sum()),
+        "unknown_socket_count": int(facts["unknown_socket_count"].sum()),
+        "excluded_power_socket_count": int(facts["excluded_power_socket_count"].sum()),
+        "missing_power_socket_count": int(facts["missing_power_socket_count"].sum()),
         "total_power_kw": round(float(facts["total_power_kw"].sum()), 2),
         "operator_count": operator_count,
         "snapshot_id": manifest.get("snapshot_id", ""),
@@ -265,37 +336,98 @@ def update_totals(row: Dict[str, Any], totals_path: Optional[Path] = None) -> pd
     return totals.sort_values("date").reset_index(drop=True)
 
 
-def write_outputs(facts: pd.DataFrame, dimension: pd.DataFrame, totals: pd.DataFrame, day: str) -> Dict[str, str]:
-    """Writes the three archive artefacts atomically."""
+def write_outputs(
+    facts: pd.DataFrame, dimension: pd.DataFrame, totals: pd.DataFrame, day: str,
+    power_facts: pd.DataFrame, validated: pd.DataFrame, source_manifest: Dict[str, Any],
+) -> Tuple[Dict[str, str], Dict[str, Any]]:
+    """Stage the entire bundle before publication; roll back ordinary write errors.
+
+    Individual replacements are atomic, not a filesystem-wide transaction. The
+    workflow commits the completed bundle together; readers verify the CSV hash.
+    A process/power interruption still requires restoring the last Git commit.
+    """
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
-
     daily_path = DAILY_DIR / f"{day}.csv.gz"
-    temp_daily = daily_path.with_suffix(daily_path.suffix + ".tmp")
-    with gzip.open(temp_daily, "wt", encoding="utf-8", newline="") as handle:
-        facts.to_csv(handle, index=False)
-    os.replace(temp_daily, daily_path)
+    power_path = ARCHIVE_DIR / "power" / f"{day}.csv.gz"
+    day_manifest_path = DAILY_DIR / f"{day}.manifest.json"
+    with tempfile.TemporaryDirectory(prefix="archive-build-", dir=ARCHIVE_DIR.parent) as staging:
+        stage = Path(staging)
+        current = repo_snapshot.write_snapshot(
+            validated, source_manifest, stage / "current.csv", stage / "current.json"
+        )
+        # The deployed filename stays stable; the temporary filename must not leak.
+        current["filename"] = repo_snapshot.SNAPSHOT_PATH.name
+        payloads = {
+            daily_path: gzip.compress(facts.to_csv(index=False, lineterminator="\n").encode("utf-8"), mtime=0),
+            power_path: gzip.compress(power_facts.to_csv(index=False, lineterminator="\n").encode("utf-8"), mtime=0),
+            DIM_PATH: dimension.to_csv(index=False, lineterminator="\n").encode("utf-8"),
+            TOTALS_PATH: totals.to_csv(index=False, lineterminator="\n").encode("utf-8"),
+            repo_snapshot.SNAPSHOT_PATH: (stage / "current.csv").read_bytes(),
+        }
+        daily_manifest = {
+            "schema_version": 2, "date": day,
+            "snapshot_id": source_manifest.get("snapshot_id"),
+            "timestamp_utc": snapshot_time(source_manifest).isoformat(),
+            "source_sha256": source_manifest.get("sha256_hash"),
+            "daily_sha256": hashlib.sha256(payloads[daily_path]).hexdigest(),
+            "daily_rows": len(facts),
+            "power_sha256": hashlib.sha256(payloads[power_path]).hexdigest(),
+            "power_rows": len(power_facts),
+            "power_unit_verified": False,
+        }
+        payloads[day_manifest_path] = (json.dumps(daily_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        payloads[repo_snapshot.MANIFEST_PATH] = (json.dumps(current, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        staged = {}
+        for index, (path, content) in enumerate(payloads.items()):
+            temporary = stage / f"output-{index}"
+            temporary.write_bytes(content)
+            if temporary.read_bytes() != content:
+                raise ValueError("Staged archive read-back failed.")
+            staged[path] = temporary
+        previous = {path: path.read_bytes() if path.exists() else None for path in payloads}
+        published = []
+        try:
+            for path, temporary in staged.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(temporary, path)
+                published.append(path)
+        except Exception:
+            for path in reversed(published):
+                original = previous[path]
+                if original is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(original)
+            raise
 
-    for frame, path in ((dimension, DIM_PATH), (totals, TOTALS_PATH)):
-        temp_path = path.with_suffix(path.suffix + ".tmp")
-        frame.to_csv(temp_path, index=False, encoding="utf-8", lineterminator="\n")
-        os.replace(temp_path, path)
-
-    return {
-        "daily": str(daily_path),
-        "dimension": str(DIM_PATH),
-        "totals": str(TOTALS_PATH),
-    }
+    return ({"daily": str(daily_path), "power": str(power_path), "manifest": str(day_manifest_path),
+             "dimension": str(DIM_PATH), "totals": str(TOTALS_PATH),
+             "current": str(repo_snapshot.SNAPSHOT_PATH)}, current)
 
 
-def build_archive(data_dir: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+def build_archive(
+    data_dir: Optional[Path] = None, now: Optional[datetime] = None,
+    allow_revision: bool = False,
+) -> Dict[str, Any]:
     """Runs one archive build from the collector's latest verified snapshot."""
     if data_dir is None:
         data_dir = Path(os.getenv("LOCAL_DATA_DIR", REPO_ROOT / "_local_data"))
 
-    day = archive_date(now)
     manifest = read_latest_manifest(data_dir)
+    observed_at = snapshot_time(manifest)
+    clock = now or datetime.now(timezone.utc)
+    if clock.tzinfo is None:
+        raise ValueError("Archive clock must include a timezone.")
+    if observed_at > clock + timedelta(minutes=5):
+        raise ValueError("Snapshot collection timestamp is in the future.")
+    day = archive_date(observed_at)
     snapshot_path = resolve_snapshot_path(manifest, data_dir)
+    raw = snapshot_path.read_bytes()
+    if snapshot_path.name.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    if not manifest.get("sha256_hash") or hashlib.sha256(raw).hexdigest() != manifest["sha256_hash"]:
+        raise ValueError("Raw snapshot checksum mismatch; archive not published.")
 
     validated = load_validated_frame(snapshot_path)
     facts = build_station_facts(validated)
@@ -304,15 +436,31 @@ def build_archive(data_dir: Optional[Path] = None, now: Optional[datetime] = Non
     if facts.empty:
         raise ValueError("Snapshot produced no station rows; archive not written.")
 
+    if TOTALS_PATH.exists():
+        existing = pd.read_csv(TOTALS_PATH, dtype={"date": str})
+        if not existing.empty:
+            if day < existing["date"].max():
+                raise ValueError("Backdated archive rejected; rebuild history in date order.")
+            same_day = existing[existing["date"] == day]
+            if not same_day.empty and not allow_revision:
+                previous = same_day.iloc[-1]
+                if (previous["snapshot_id"] != manifest.get("snapshot_id")
+                        or previous["snapshot_sha256"] != manifest.get("sha256_hash")):
+                    raise ValueError("An observation already exists for this day; explicit revision required.")
+            baseline = existing[existing["date"] < day].sort_values("date")
+            limit = float(os.getenv("MAX_STATION_DROP_FRACTION", "0.10"))
+            if not 0 <= limit <= 1:
+                raise ValueError("MAX_STATION_DROP_FRACTION must be between 0 and 1.")
+            if not baseline.empty:
+                previous_count = int(baseline.iloc[-1]["station_count"])
+                if previous_count and len(facts) < previous_count * (1 - limit):
+                    raise ValueError("Station count drop exceeds quality threshold; previous archive preserved.")
+
     dimension = update_dimension(attributes, day)
     totals_row = build_totals_row(facts, day, attributes, manifest)
     totals = update_totals(totals_row)
-    paths = write_outputs(facts, dimension, totals, day)
-
-    # The dated series above never changes; this is the single current
-    # observation the dashboard reads instead of calling the endpoint.
-    current = repo_snapshot.write_snapshot(validated, manifest)
-    paths["current"] = str(repo_snapshot.SNAPSHOT_PATH)
+    power_facts = build_power_facts(validated, attributes)
+    paths, current = write_outputs(facts, dimension, totals, day, power_facts, validated, manifest)
 
     new_stations = int((dimension["first_seen"] == day).sum())
     return {
@@ -328,8 +476,16 @@ def build_archive(data_dir: Optional[Path] = None, now: Optional[datetime] = Non
 
 
 def main() -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-today", action="store_true", help="Only inspect the recorded day; never collect.")
+    parser.add_argument("--allow-revision", action="store_true", help="Explicitly replace an observation on the same day.")
+    args = parser.parse_args()
+    if args.check_today:
+        print("true" if archive_is_complete(archive_date()) else "false")
+        return 0
     try:
-        result = build_archive()
+        result = build_archive(allow_revision=args.allow_revision)
     except Exception as error:  # noqa: BLE001 - CLI boundary reports and exits
         print(f"[Archive] Failed: {type(error).__name__}: {error}")
         return 1
@@ -344,6 +500,29 @@ def main() -> int:
     print(f"[Archive] Current snapshot: {result['paths']['current']} "
           f"({result['current_snapshot']['row_count']} rows)")
     return 0
+
+
+def archive_is_complete(day: str) -> bool:
+    """Skip collection only after the day's archive and current CSV verify."""
+    from src.archive.history import read_day, read_power_day
+    try:
+        meta = json.loads((DAILY_DIR / f"{day}.manifest.json").read_text(encoding="utf-8"))
+        facts = read_day(day, ARCHIVE_DIR)
+        power = read_power_day(day, ARCHIVE_DIR)
+        current = repo_snapshot.read_manifest()
+        if not current or not current.get("csv_integrity_verified"):
+            return False
+        totals = pd.read_csv(TOTALS_PATH, dtype={"date": str})
+        row = totals[totals["date"] == day]
+        return (
+            len(row) == 1 and facts.attrs["checksum_verified"]
+            and meta.get("snapshot_id") == current.get("snapshot_id") == row.iloc[0]["snapshot_id"]
+            and archive_date(snapshot_time(current)) == day
+            and len(facts) == int(row.iloc[0]["station_count"])
+            and int(facts["socket_count"].sum()) == int(row.iloc[0]["socket_count"]) == int(power["socket_count"].sum())
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
 
 
 if __name__ == "__main__":

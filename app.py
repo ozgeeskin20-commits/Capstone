@@ -4,7 +4,7 @@ Streamlit & Plotly tabanlı gösterge paneli
 
 Dashboard açıldığında:
 1. Mevcut güncel anlık görüntü varsa otomatik yükler.
-2. Güncel veri yoksa canlı EPDK API'sinden otomatik toplar.
+2. Veri eskiyse son kaydı uyarıyla gösterir; varsayılan mod canlı istek yapmaz.
 3. Kullanıcı etkileşimi gerektirmez (dosya yükleme / arşiv seçimi yok).
 4. Filtre değişiklikleri yeniden API isteği tetiklemez (oturum önbelleği).
 """
@@ -41,7 +41,9 @@ from src.auto_collector import (
     parse_manifest_timestamp,
     is_snapshot_fresh,
     AutoCollectionResult,
+    live_collection_allowed,
 )
+from src.archive import history, repo_snapshot
 
 # ------------------------------------------------------------------------------
 # Sayfa Yapılandırması
@@ -135,7 +137,9 @@ dev_mode = st.sidebar.checkbox("🛠️ Geliştirici Modu", value=False, help="D
 st.sidebar.markdown("---")
 st.sidebar.header("📡 Veri Durumu")
 
-if st.sidebar.button("🔄 Şimdi Güncelle", help="EPDK API'sinden güncel veri toplar"):
+refresh_label = "🔄 Şimdi Güncelle" if live_collection_allowed() else "🔄 Veriyi Yeniden Yükle"
+refresh_help = "EPDK'den güncel veri toplar" if live_collection_allowed() else "Kaydedilmiş son veriyi yeniden okur"
+if st.sidebar.button(refresh_label, help=refresh_help):
     # Clear cached data to force re-collection and re-validation
     keys_to_clear = [k for k in list(st.session_state.keys()) if k in [_SNAP_KEY, _META_KEY, _MANIFEST_KEY, _SOURCE_KEY] or k.startswith("_validated_df_") or k.startswith("_validation_summary_")]
     for key in keys_to_clear:
@@ -147,7 +151,7 @@ if dev_mode:
     with st.sidebar.expander("🛠️ Geliştirici Veri Kaynakları", expanded=False):
         dev_source = st.radio(
             "Veri Kaynağı:",
-            options=["Otomatik (EPDK API)", "Yerel Dosya Yükle", "Yerel Arşiv Seç", "Sentetik Test Verisi"],
+            options=["Kayıtlı Veri (Varsayılan)", "Yerel Dosya Yükle", "Yerel Arşiv Seç", "Sentetik Test Verisi"],
             index=0,
             key="dev_source_radio"
         )
@@ -204,12 +208,12 @@ if dev_mode:
             st.info("🧪 Sentetik test verisi kullanılıyor.")
 
         # If dev mode selected a non-auto source and loaded data, skip auto-collection
-        if dev_source != "Otomatik (EPDK API)" and (raw_df is not None or is_synthetic):
+        if dev_source != "Kayıtlı Veri (Varsayılan)" and (raw_df is not None or is_synthetic):
             # Data already loaded via dev mode, skip auto-collection below
             pass
         else:
             # Fall through to auto-collection
-            dev_source = "Otomatik (EPDK API)"
+            dev_source = "Kayıtlı Veri (Varsayılan)"
 
 
 # ------------------------------------------------------------------------------
@@ -217,6 +221,16 @@ if dev_mode:
 # ------------------------------------------------------------------------------
 # Only run auto-collection if no data loaded yet (dev mode didn't provide data)
 if raw_df is None and not is_synthetic and upload_error_msg is None:
+    # A newly deployed repository observation must invalidate session data.
+    repo_version = tuple(
+        (path.stat().st_mtime_ns, path.stat().st_size) if path.exists() else None
+        for path in (repo_snapshot.MANIFEST_PATH, repo_snapshot.SNAPSHOT_PATH)
+    )
+    if st.session_state.get("_repo_file_version") != repo_version:
+        for key in list(st.session_state):
+            if key in (_SNAP_KEY, _META_KEY, _MANIFEST_KEY, _SOURCE_KEY) or key.startswith(("_validated_df_", "_validation_summary_")):
+                del st.session_state[key]
+        st.session_state["_repo_file_version"] = repo_version
     # Check session-state cache first
     if _SNAP_KEY in st.session_state and not st.session_state.get(_FORCE_KEY, False):
         raw_df = st.session_state[_SNAP_KEY]
@@ -224,11 +238,7 @@ if raw_df is None and not is_synthetic and upload_error_msg is None:
         active_source_label = st.session_state.get(_SOURCE_KEY, "Önbellek")
         applied_mappings = {}  # Already normalized
     else:
-        # Clear force flag
-        if _FORCE_KEY in st.session_state:
-            del st.session_state[_FORCE_KEY]
-
-        force_refresh = st.session_state.pop(_FORCE_KEY, False) if _FORCE_KEY in st.session_state else False
+        force_refresh = st.session_state.pop(_FORCE_KEY, False)
 
         with st.spinner("📡 EPDK verileri yükleniyor..."):
             result = run_auto_collection(
@@ -372,9 +382,12 @@ with meta_cols[0]:
         st.caption(f"📊 Kaynak: EPDK API Gateway — {station_ct:,} istasyon, {socket_ct:,} soket")
 
 with meta_cols[1]:
-    h = snapshot_meta.get("sha256_hash") or snapshot_meta.get("content_hash")
+    h = snapshot_meta.get("csv_sha256") or snapshot_meta.get("sha256_hash") or snapshot_meta.get("source_sha256") or snapshot_meta.get("content_hash")
     if h:
-        st.caption(f"🔒 SHA-256: `{h[:12]}...`")
+        hash_label = "CSV SHA-256" if snapshot_meta.get("csv_sha256") else "Kaynak SHA-256"
+        st.caption(f"🔒 {hash_label}: `{h[:12]}...`")
+    if snapshot_meta.get("csv_integrity_verified") is False:
+        st.caption("Eski kayıt biçiminde CSV checksum'ı bulunmuyor; dosya yapısı ve kayıt sayıları kontrol edildi.")
 
 has_sockets = snapshot_meta.get("has_socket_data", True) and summary.unique_sockets > 0
 if not has_sockets:
@@ -534,7 +547,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 if filtered_df.empty:
     st.warning("⚠️ Seçilen filtre kriterlerine uygun herhangi bir kayıt bulunamadı.")
 else:
-    tab1, tab2, tab3 = st.tabs(["📊 Pazar & Operatör Dağılımı", "⚡ Güç Dağılımı (kW*)", "📋 Veri Tablosu ve Kalite Raporu"])
+    tab1, tab2, tab3, tab4 = st.tabs(["📊 Pazar & Operatör Dağılımı", "⚡ Güç Dağılımı (kW*)", "📋 Veri Tablosu ve Kalite Raporu", "📅 Geçmiş Karşılaştırması"])
 
     with tab1:
         g_col1, g_col2 = st.columns([1, 2])
@@ -635,3 +648,34 @@ else:
         ]
         st.dataframe(filtered_df[display_cols].head(200), use_container_width=True)
         st.caption("Performans ve kullanıcı deneyimi için ilk 200 satır listelenmektedir.")
+
+    with tab4:
+        st.subheader("Günlük gözlemleri karşılaştır")
+        st.caption("Bu bölüm tüm kayıtları karşılaştırır; yan menüdeki güncel veri filtreleri burada uygulanmaz. Yeni görülme kurulum, kayıtta görünmeme kapanış kanıtı değildir.")
+        days = history.list_days()
+        try:
+            series = history.daily_series()
+            if not series.empty:
+                fig_history = px.line(series, x="date", y="station_count", markers=True,
+                                      labels={"date": "Gözlem tarihi", "station_count": "Kayıtlı istasyon"})
+                fig_history.update_traces(connectgaps=False)
+                st.plotly_chart(fig_history, use_container_width=True)
+                missing_days = int((~series["observation_available"]).sum())
+                st.caption(f"Arşiv aralığında gözlem bulunmayan gün: {missing_days}. Eksik günler sıfır sayılmaz.")
+            if len(days) < 2:
+                st.info("Karşılaştırma için en az iki günlük arşiv gerekiyor.")
+            else:
+                old_day = st.selectbox("Önceki gözlem tarihi", days[:-1], index=len(days) - 2)
+                later_days = [day for day in days if day > old_day]
+                new_day = st.selectbox("Sonraki gözlem tarihi", later_days, index=len(later_days) - 1)
+                comparison = history.compare_days(old_day, new_day)
+                if not comparison.attrs.get("checksum_verified"):
+                    st.caption("Seçilen eski arşivlerden en az birinde dosya checksum kaydı bulunmuyor; geriye dönük doğrulanmış sayılmaz.")
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Yeni görülen istasyon", int((comparison["observation_status"] == "Yeni görüldü").sum()))
+                c2.metric("Son gözlemde görünmeyen", int((comparison["observation_status"] == "Son gözlemde görünmüyor").sum()))
+                c3.metric("Net kayıtlı soket değişimi", int(comparison["socket_count_change"].sum()))
+                st.dataframe(comparison, use_container_width=True)
+                st.caption("Eski günlük dosyalarda operatör geçmişi bulunmayabilir; boş alanlar güncel operatörle doldurulmaz.")
+        except (OSError, ValueError, KeyError) as error:
+            st.error(f"Geçmiş arşiv okunamadı: {error}")

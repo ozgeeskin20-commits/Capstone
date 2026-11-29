@@ -150,6 +150,8 @@ def test_fresh_repository_snapshot_is_used_instead_of_calling_the_endpoint(tmp_p
 
 
 def test_stale_repository_snapshot_does_not_prevent_a_live_collection(tmp_path, monkeypatch, paths):
+    monkeypatch.setenv("EPDK_COLLECTION_ENABLED", "true")
+    monkeypatch.setenv("DASHBOARD_ALLOW_LIVE_COLLECTION", "true")
     snapshot_path, manifest_path = paths
     stale_moment = datetime.now(timezone.utc) - timedelta(hours=40)
     repo_snapshot.write_snapshot(make_validated_frame(), source_manifest(stale_moment), snapshot_path, manifest_path)
@@ -177,6 +179,8 @@ def test_stale_repository_snapshot_does_not_prevent_a_live_collection(tmp_path, 
 
 
 def test_force_refresh_skips_the_repository_snapshot(tmp_path, monkeypatch, paths):
+    monkeypatch.setenv("EPDK_COLLECTION_ENABLED", "true")
+    monkeypatch.setenv("DASHBOARD_ALLOW_LIVE_COLLECTION", "true")
     snapshot_path, manifest_path = paths
     repo_snapshot.write_snapshot(
         make_validated_frame(), source_manifest(datetime.now(timezone.utc)), snapshot_path, manifest_path
