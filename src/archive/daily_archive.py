@@ -34,7 +34,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import pandas as pd
 
-from src.archive import repo_snapshot
+from src.archive import geography, repo_snapshot
 from src.data_loader import load_dataset
 from src.validator import validate_charging_dataset
 from src.metrics import detect_socket_conflicts
@@ -56,6 +56,17 @@ DIM_COLUMNS = [
     "address",
     "latitude",
     "longitude",
+    # Carried by the payload and retained verbatim. service_type separates
+    # publicly accessible stations from private ones, which belong to different
+    # markets; the rest are analysis dimensions the payload already provides.
+    "service_type",
+    "brand",
+    "is_green_station",
+    "distribution_company_license_no",
+    "distribution_company",
+    # Derived, not carried by the payload; see src/archive/geography.py.
+    "province",
+    "province_source",
     "first_seen",
     "last_seen",
 ]
@@ -214,22 +225,26 @@ def build_station_facts(df: pd.DataFrame) -> pd.DataFrame:
 def build_station_attributes(df: pd.DataFrame) -> pd.DataFrame:
     """Extracts one row of slowly changing attributes per station."""
     attribute_columns = [c for c in DIM_COLUMNS if c not in ("first_seen", "last_seen")]
+    # Province is derived from the payload's attributes rather than read from
+    # it, so it takes no part in the conflict check over observed values.
+    observed_columns = [c for c in attribute_columns if c not in geography.PROVINCE_COLUMNS]
     if df.empty or "station_id" not in df.columns:
         return pd.DataFrame(columns=attribute_columns)
 
     frame = df.dropna(subset=["station_id"]).copy()
     frame["station_id"] = frame["station_id"].astype(str)
-    for column in attribute_columns:
+    for column in observed_columns:
         if column not in frame.columns:
             frame[column] = pd.NA
 
-    if (frame.groupby("station_id")[attribute_columns[1:]].nunique(dropna=True) > 1).any().any():
+    if (frame.groupby("station_id")[observed_columns[1:]].nunique(dropna=True) > 1).any().any():
         raise ValueError("Conflicting station attributes; archive not published.")
 
     # There is at most one known value per attribute after the conflict check;
     # prefer it over a missing value without depending on row order.
-    attributes = frame.groupby("station_id", sort=True)[attribute_columns[1:]].first().reset_index()
-    return attributes.sort_values("station_id").reset_index(drop=True)
+    attributes = frame.groupby("station_id", sort=True)[observed_columns[1:]].first().reset_index()
+    attributes = geography.add_province(attributes)
+    return attributes[attribute_columns].sort_values("station_id").reset_index(drop=True)
 
 
 def build_power_facts(df: pd.DataFrame, attributes: pd.DataFrame) -> pd.DataFrame:
@@ -475,14 +490,60 @@ def build_archive(
     }
 
 
+def backfill_province(dim_path: Optional[Path] = None) -> Dict[str, Any]:
+    """
+    Fills `province` and `province_source` in an existing dimension file.
+
+    A one-off migration for rows written before the column existed. Stations
+    still observed daily would acquire a province on the next build anyway;
+    this also covers stations that have since left the register and are
+    therefore never rebuilt. Only the two province columns are written; every
+    other value, including first_seen and last_seen, is preserved.
+    """
+    dim_path = Path(dim_path) if dim_path is not None else DIM_PATH
+    if not dim_path.exists():
+        raise FileNotFoundError(f"No dimension file at {dim_path}.")
+
+    dimension = pd.read_csv(dim_path, dtype={"station_id": str})
+    before = int(dimension["province"].notna().sum()) if "province" in dimension.columns else 0
+
+    dimension = geography.add_province(dimension.drop(columns=geography.PROVINCE_COLUMNS, errors="ignore"))
+    dimension = dimension.reindex(columns=DIM_COLUMNS).sort_values("station_id").reset_index(drop=True)
+
+    temp_path = dim_path.with_suffix(dim_path.suffix + ".tmp")
+    dimension.to_csv(temp_path, index=False, encoding="utf-8", lineterminator="\n")
+    os.replace(temp_path, dim_path)
+
+    report = geography.coverage(dimension)
+    report["already_set"] = before
+    report["rows"] = int(len(dimension))
+    return report
+
+
 def main() -> int:
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-today", action="store_true", help="Only inspect the recorded day; never collect.")
     parser.add_argument("--allow-revision", action="store_true", help="Explicitly replace an observation on the same day.")
+    parser.add_argument(
+        "--backfill-province",
+        action="store_true",
+        help="One-off: fill province in the existing dimension file; never collect.",
+    )
     args = parser.parse_args()
     if args.check_today:
         print("true" if archive_is_complete(archive_date()) else "false")
+        return 0
+    if args.backfill_province:
+        try:
+            report = backfill_province()
+        except Exception as error:  # noqa: BLE001 - CLI boundary reports and exits
+            print(f"[Archive] Backfill failed: {type(error).__name__}: {error}")
+            return 1
+        print(f"[Archive] Rows            : {report['rows']}")
+        print(f"[Archive] From address    : {report['address']}")
+        print(f"[Archive] From nearest    : {report['nearest']}")
+        print(f"[Archive] Unresolved      : {report['unresolved']}")
         return 0
     try:
         result = build_archive(allow_revision=args.allow_revision)

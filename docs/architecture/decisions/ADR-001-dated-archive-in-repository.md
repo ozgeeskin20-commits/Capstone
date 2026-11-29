@@ -1,13 +1,13 @@
 # ADR-001: Build a dated archive in the repository from automated daily collection
 
 - **Status:** Accepted
+- **Date proposed:** 2026-11-25
 - **Date accepted:** 2026-11-25
-- - **Approval evidence:** Approved by Özge Eskin on 2026-11-25 in the team WhatsApp group.
 - **Decision owner:** Furkan Alım
 - **Related requirements:** REQ-001, REQ-003, REQ-005, REQ-010, REQ-013
 - **Related ADRs:** None identified.
 - **Related GitHub Issues:** None exists.
-- **Approval evidence:** Pending. This ADR is submitted for review and is not implemented as an accepted decision.
+- **Approval evidence:** Approved by Özge Eskin on 2026-11-25 in the team WhatsApp group.
 - **Supersession references:** None.
 
 ## Context and problem statement

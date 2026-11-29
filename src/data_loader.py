@@ -59,6 +59,25 @@ COLUMN_ALIASES: Dict[str, List[str]] = {
     "address": [
         "address", "adres"
     ],
+    "service_type": [
+        "service_type", "hizmetsekli", "hizmet_sekli"
+    ],
+    "brand": [
+        "brand", "marka"
+    ],
+    "is_green_station": [
+        "is_green_station", "yesilsarjistasyonumu", "yesil_sarj_istasyonu_mu"
+    ],
+    "distribution_company_license_no": [
+        "distribution_company_license_no",
+        "olumlugorusverendagitimsirketilisansno",
+        "olumlu_gorus_veren_dagitim_sirketi_lisans_no"
+    ],
+    "distribution_company": [
+        "distribution_company",
+        "olumlugorusverendagitimsirketilisansunvani",
+        "olumlu_gorus_veren_dagitim_sirketi_lisans_unvani"
+    ],
     "latitude": [
         "latitude", "enlem", "lat"
     ],
