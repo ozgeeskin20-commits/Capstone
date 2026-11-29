@@ -1,13 +1,13 @@
 # ADR-002: Serve the dashboard from a repository snapshot instead of a live call
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-11-25
-- **Date accepted:** Pending explicit project-owner approval.
+- **Date accepted:** 2026-11-29
 - **Decision owner:** Furkan Alım
 - **Related requirements:** REQ-001, REQ-004, REQ-005
 - **Related ADRs:** ADR-001, which established the archive and explicitly deferred this decision.
 - **Related GitHub Issues:** None exists.
-- **Approval evidence:** Pending. This ADR is submitted for review and is not implemented as an accepted decision.
+- **Approval evidence:** Approved by Özge Eskin on 2026-11-29 in the team WhatsApp group.
 - **Supersession references:** None.
 
 ## Context and problem statement
@@ -91,3 +91,4 @@ No change is proposed to the collector, to the storage adapters, or to the dated
 
 - 2026-11-25: Drafted and submitted as Proposed. Not accepted; no implementation is authorized by this document.
 - 2026-11-25: Verified locally against the 2026-11-25 snapshot. With the local data directory removed, the dashboard served the repository snapshot without contacting the endpoint and reported 17,265 stations, 50,607 sockets and 4,049,167.6 kW, matching the figures it reports from a live collection. Recorded the measured file size. The existing test suite passed unchanged.
+- 2026-11-29: Accepted. The implementation was published to `develop` on 2026-11-25, before this acceptance was recorded. The gap was identified in the 2026-11-29 session log and is recorded here rather than resolved by backdating the acceptance.

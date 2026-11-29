@@ -1,13 +1,13 @@
 # ADR-003: Derive province once in the archive rather than at read time
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-11-29
-- **Date accepted:** Pending explicit project-owner approval.
+- **Date accepted:** 2026-11-29
 - **Decision owner:** Furkan Alım
 - **Related requirements:** REQ-001, REQ-002, REQ-005
 - **Related ADRs:** ADR-001, which established the station dimension this extends.
 - **Related GitHub Issues:** None exists.
-- **Approval evidence:** Pending. This ADR is submitted for review and is not implemented as an accepted decision.
+- **Approval evidence:** Approved by Özge Eskin on 2026-11-29 in the team WhatsApp group.
 - **Supersession references:** None.
 
 ## Context and problem statement
@@ -83,3 +83,4 @@ This ADR proposes, and does not authorize: a new module `src/archive/geography.p
 ## History
 
 - 2026-11-29: Drafted and submitted as Proposed. Not accepted; no implementation is authorized by this document.
+- 2026-11-29: Accepted following explicit project-owner approval. The implementation was published to `develop` the same day.
