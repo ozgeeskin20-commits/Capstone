@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şarj Geçişli Dashboard</title>
+<style>
+  :root { --koyu:#0f172a; --panel:#1e293b; --mavi:#2563eb; --yesil:#22c55e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f1f5f9; color: var(--koyu); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; background: var(--koyu); }
+  nav button { border: 0; border-radius: 8px; padding: 10px 18px; background: var(--panel); color: #fff; cursor: pointer; }
+  nav button.aktif { background: var(--mavi); }
+  .sayfa { display: none; padding: 24px 16px; }
+  .sayfa.aktif { display: block; }
+  .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 16px; }
+  .kart { padding: 20px; background: #fff; border-radius: 12px; }
+  .kart b { display: block; font-size: 28px; margin-top: 8px; }
+  small { color: #64748b; }
+
+  #gecis { position: fixed; inset: 0; z-index: 999; background: var(--koyu); display: none; cursor: pointer; }
+  #gecis svg { width: 100%; height: 100%; }
+  #gecis text { font-family: system-ui, sans-serif; text-anchor: middle; }
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="aktif" data-hedef="ozet">Özet</button>
+  <button data-hedef="istasyon">İstasyonlar</button>
+  <button data-hedef="rapor">Raporlar</button>
+</nav>
+
+<main>
+  <section id="ozet" class="sayfa aktif"><h1>Özet</h1><small>Örnek veriler</small>
+    <div class="kartlar"><div class="kart">Aktif istasyon<b>12</b></div><div class="kart">Şu an şarjda<b>7</b></div><div class="kart">Bugünkü enerji<b>486 kWh</b></div></div></section>
+  <section id="istasyon" class="sayfa"><h1>İstasyonlar</h1><small>Örnek veriler</small>
+    <div class="kartlar"><div class="kart">İstasyon A<b>Dolu</b></div><div class="kart">İstasyon B<b>Boş</b></div><div class="kart">İstasyon C<b>Bakımda</b></div></div></section>
+  <section id="rapor" class="sayfa"><h1>Raporlar</h1><small>Örnek veriler</small>
+    <div class="kartlar"><div class="kart">Haftalık oturum<b>214</b></div><div class="kart">Ortalama süre<b>38 dk</b></div></div></section>
+</main>
+
+<div id="gecis" aria-hidden="true">
+<svg viewBox="0 0 800 450">
+  <circle cx="90" cy="70" r="2" fill="#fff"/><circle cx="260" cy="40" r="2" fill="#fff"/><circle cx="420" cy="90" r="2" fill="#fff"/><circle cx="740" cy="60" r="2" fill="#fff"/>
+  <rect x="-2000" y="360" width="4800" height="6" fill="#334155"/>
+
+  <!-- İstasyon: dashboard ekranı -->
+  <g>
+    <rect x="590" y="110" width="150" height="250" rx="18" fill="#1e293b" stroke="#2563eb" stroke-width="4"/>
+    <rect x="602" y="125" width="126" height="120" rx="10" fill="#020617"/>
+    <text id="baslik" x="665" y="150" fill="#93c5fd" font-size="16"></text>
+    <text id="yuzde" x="665" y="193" fill="#fff" font-size="32" font-weight="700">%20</text>
+    <rect x="618" y="208" width="88" height="22" rx="5" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="707" y="214" width="5" height="10" fill="#fff"/>
+    <rect id="dolum" x="622" y="212" width="16" height="14" rx="2" fill="#22c55e"/>
+    <path d="M672 265 L647 305 H664 L655 340 L686 293 H668 L680 265 Z" fill="#facc15"/>
+  </g>
+
+  <!-- Araba ve yolcular -->
+  <g id="araba">
+    <g id="govde">
+      <defs>
+        <linearGradient id="boya" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+        <linearGradient id="cam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      </defs>
+      <path d="M12 128 C8 122 8 100 14 88 C20 74 36 66 62 61 C88 28 118 11 168 11 C214 11 244 28 276 62 C306 66 327 74 335 88 C341 99 340 118 332 126 Q328 130 318 130 H297 A35 35 0 0 0 227 130 H110 A35 35 0 0 0 40 130 H18 Q14 130 12 128 Z" fill="url(#boya)"/>
+      <path d="M76 61 C99 33 125 19 168 19 C208 19 235 34 260 61 Q263 65 256 65 H80 Q73 65 76 61 Z" fill="url(#cam)"/>
+
+      <!-- Yolcular -->
+      <path d="M107 65 Q109 49 128 49 Q147 49 149 65 Z" fill="#f59e0b"/>
+      <rect x="124" y="42" width="8" height="8" fill="#d6a57c"/>
+      <ellipse cx="129" cy="36" rx="10" ry="11" fill="#d6a57c"/>
+      <path d="M118 37 Q115 22 130 23 Q141 24 139 34 Q129 28 123 31 Q121 34 118 37 Z" fill="#3f2a20"/>
+      <path d="M188 65 Q190 49 209 49 Q228 49 230 65 Z" fill="#f43f5e"/>
+      <rect x="205" y="42" width="8" height="8" fill="#a9714b"/>
+      <ellipse cx="210" cy="36" rx="10" ry="11" fill="#a9714b"/>
+      <path d="M199 37 Q196 22 211 23 Q222 24 220 34 Q210 28 204 31 Q202 34 199 37 Z" fill="#111827"/>
+
+      <!-- Cam direği, yansıma, ayna -->
+      <path d="M163 19 H172 L175 65 H166 Z" fill="#0f172a"/>
+      <path d="M232 33 L214 63 H225 L240 40 Z" fill="#fff" opacity=".3"/>
+      <path d="M76 61 C99 33 125 19 168 19 C208 19 235 34 260 61" fill="none" stroke="#0f172a" stroke-width="3"/>
+      <path d="M250 62 Q252 52 266 55 Q270 62 262 66 H252 Z" fill="#1e293b"/>
+
+      <!-- Kapı çizgileri, kulplar, alt etek, ışıklar -->
+      <path d="M96 68 Q92 96 112 118 M171 66 V118 M247 67 Q250 94 232 118" fill="none" stroke="#0f766e" stroke-width="1.5"/>
+      <rect x="118" y="77" width="22" height="3.5" rx="1.75" fill="#ccfbf1"/><rect x="194" y="77" width="22" height="3.5" rx="1.75" fill="#ccfbf1"/>
+      <path d="M111 118 H226 Q224 124 223 130 H114 Q113 123 111 118 Z" fill="#1e293b"/>
+      <path d="M112 108 H229" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round"/>
+      <path d="M315 80 Q329 83 335 93" fill="none" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>
+      <path d="M14 91 Q18 81 30 76" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="305" cy="92" r="7" fill="#0f172a" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="170" y="100" fill="#fff" font-size="12" font-weight="600" letter-spacing="4">ELECTRIC</text>
+    </g>
+    <g class="teker"><circle cx="75" cy="130" r="30" fill="#020617" stroke="#475569" stroke-width="2"/><circle cx="75" cy="130" r="21" fill="#334155" stroke="#cbd5e1" stroke-width="2.5"/><g stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"><path d="M75 126 L75 112" transform="rotate(0 75 130)"/><path d="M75 126 L75 112" transform="rotate(72 75 130)"/><path d="M75 126 L75 112" transform="rotate(144 75 130)"/><path d="M75 126 L75 112" transform="rotate(216 75 130)"/><path d="M75 126 L75 112" transform="rotate(288 75 130)"/></g><circle cx="75" cy="130" r="5" fill="#14b8a6"/></g>
+    <g class="teker"><circle cx="262" cy="130" r="30" fill="#020617" stroke="#475569" stroke-width="2"/><circle cx="262" cy="130" r="21" fill="#334155" stroke="#cbd5e1" stroke-width="2.5"/><g stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"><path d="M262 126 L262 112" transform="rotate(0 262 130)"/><path d="M262 126 L262 112" transform="rotate(72 262 130)"/><path d="M262 126 L262 112" transform="rotate(144 262 130)"/><path d="M262 126 L262 112" transform="rotate(216 262 130)"/><path d="M262 126 L262 112" transform="rotate(288 262 130)"/></g><circle cx="262" cy="130" r="5" fill="#14b8a6"/></g>
+  </g>
+
+  <!-- Kablo -->
+  <path id="kablo" d="M592 285 C560 370 505 355 485 292" pathLength="1" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+
+  <text id="mesaj" x="400" y="410" fill="#fff" font-size="24"></text>
+  <text x="400" y="438" fill="#64748b" font-size="13">Atlamak için tıklayın</text>
+</svg>
+</div>
+
+<script>
+  const SURE = 3200; // toplam süre (ms)
+  const $ = id => document.getElementById(id);
+  const butonlar = document.querySelectorAll('nav button');
+  const tekerler = document.querySelectorAll('.teker');
+  let hedef = null, kare = 0;
+
+  const sinirla = x => Math.min(1, Math.max(0, x));
+  const aralik = (t, a, b) => sinirla((t - a) / (b - a));
+
+  function sayfayiGoster(id) {
+    document.querySelectorAll('.sayfa').forEach(s => s.classList.toggle('aktif', s.id === id));
+    butonlar.forEach(b => b.classList.toggle('aktif', b.dataset.hedef === id));
+  }
+
+  function ciz(t) {
+    const gelis = 1 - Math.pow(1 - aralik(t, 0, 1000), 3);   // yavaşlayarak gelir
+    const gidis = Math.pow(aralik(t, 2500, SURE), 3);        // hızlanarak gider
+    const x = -420 + 600 * gelis + 1100 * gidis;
+    $('araba').style.transform = `translate(${x}px, 200px)`;
+
+    const hareket = t < 1000 || t > 2500;
+    $('govde').style.transform = `translateY(${hareket ? Math.sin(t / 70) * 1 : 0}px)`;
+    tekerler.forEach((w, i) => w.setAttribute('transform', `rotate(${x * 1.9} ${i ? 262 : 75} 130)`));
+
+    // Kablo takılır, sonra çıkar
+    const kablo = aralik(t, 1000, 1300) - aralik(t, 2300, 2500);
+    $('kablo').style.strokeDashoffset = 1 - kablo;
+    $('kablo').style.opacity = kablo > 0.01 ? 1 : 0;
+
+    const sarj = aralik(t, 1300, 2300);
+    $('yuzde').textContent = '%' + Math.round(20 + 80 * sarj);
+    $('dolum').setAttribute('width', 16 + 64 * sarj);
+    $('mesaj').textContent = t < 1000 ? 'İstasyona yaklaşılıyor' : t < 2300 ? 'Şarj ediliyor' : 'Şarj tamamlandı';
+  }
+
+  function bitir() {
+    if (!hedef) return;
+    cancelAnimationFrame(kare);
+    sayfayiGoster(hedef);
+    $('gecis').style.display = 'none';
+    hedef = null;
+  }
+
+  function gecisYap(id) {
+    if (hedef || $(id).classList.contains('aktif')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return sayfayiGoster(id);
+    hedef = id;
+    $('baslik').textContent = document.querySelector(`[data-hedef="${id}"]`).textContent;
+    ciz(0);
+    $('gecis').style.display = 'block';
+    const bas = performance.now();
+    (function adim(simdi) {
+      const t = Math.max(0, simdi - bas);
+      if (t >= SURE) return bitir();
+      ciz(t);
+      kare = requestAnimationFrame(adim);
+    })(bas);
+  }
+
+  butonlar.forEach(b => b.addEventListener('click', () => gecisYap(b.dataset.hedef)));
+  $('gecis').addEventListener('click', bitir);
+  addEventListener('keydown', e => e.key === 'Escape' && bitir());
+</script>
+</body>
+</html>

@@ -44,6 +44,7 @@ from src.auto_collector import (
     live_collection_allowed,
 )
 from src.archive import history, repo_snapshot
+from src.ev_transition import DEFAULT_TRANSITION_DURATION_MS, render_ev_tab_transition
 
 # ------------------------------------------------------------------------------
 # Sayfa Yapılandırması
@@ -679,3 +680,6 @@ else:
                 st.caption("Eski günlük dosyalarda operatör geçmişi bulunmayabilir; boş alanlar güncel operatörle doldurulmaz.")
         except (OSError, ValueError, KeyError) as error:
             st.error(f"Geçmiş arşiv okunamadı: {error}")
+
+# Sekme geçişlerinde elektrikli araç şarj animasyonu (yalnızca görsel geçiş; veri yenilemez)
+render_ev_tab_transition(duration_ms=DEFAULT_TRANSITION_DURATION_MS)
