@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "status": "success",
-  "snapshot_id": "20261205_172953_0f430d",
-  "timestamp_utc": "2026-12-05T17:29:53.523487+00:00",
-  "snapshot_timestamp": "2026-12-05T17:29:53.523487+00:00",
+  "snapshot_id": "20261206_172712_505e26",
+  "timestamp_utc": "2026-12-06T17:27:12.915610+00:00",
+  "snapshot_timestamp": "2026-12-06T17:27:12.915610+00:00",
   "station_count": 17349,
   "socket_count": 50887,
   "row_count": 50887,
   "filename": "sockets_latest.csv",
-  "source_sha256": "21bc267ea53dab1c92dca37439757cd3982d0b82812a1ab77ac58abb1af1d83e",
+  "source_sha256": "1a459cd9f76cfb4be77be04bdd45459536e8f40845f7979ae5fd09a09578b654",
   "csv_sha256": "39620ae245a61125085ff73db033b1c7d8a6b42a62b9882a9765e291b113c5a0",
   "csv_size_bytes": 6939595,
   "columns": [
