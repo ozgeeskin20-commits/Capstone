@@ -380,11 +380,83 @@ def _set_arg(args: list, kwargs: Dict[str, Any], index: int, name: str, value: A
         kwargs[name] = value
 
 
+@functools.lru_cache(maxsize=4096)
+def _english_label(text: str) -> str:
+    return translate(text, lang="en")
+
+
+def _choice_call(func: Callable, offset: int, args: tuple, kwargs: Dict[str, Any]) -> Any:
+    """Seçim widget'ları (radio, selectbox, multiselect, segmented_control, pills).
+
+    Etiketler çevrilir ama uygulamaya daima orijinal (Türkçe) değer döner. Dil
+    değiştirilirken tarayıcı bir anlığına çevrilmiş etiketi ("Overview") geri
+    gönderebilir; bu değer burada orijinal seçeneğe ("Genel Bakış") geri eşlenir.
+    """
+    args = list(args)
+    original_fmt = kwargs.get("format_func")
+    options, _ = _arg_or_kw(tuple(args), kwargs, offset + 1, "options")
+    try:
+        opt_list = list(options) if options is not None else []
+    except TypeError:
+        opt_list = []
+
+    reverse: Dict[str, Any] = {}
+    for opt in opt_list:
+        try:
+            base = original_fmt(opt) if original_fmt is not None else str(opt)
+        except Exception:
+            continue
+        for label in (base, _english_label(base)):
+            if isinstance(label, str):
+                reverse.setdefault(label, opt)
+
+    def restore(value: Any) -> Any:
+        if not reverse:
+            return value
+        if isinstance(value, (list, tuple)):
+            return type(value)(restore(v) for v in value)
+        try:
+            if value in opt_list:
+                return value
+        except Exception:
+            return value
+        if isinstance(value, str) and value in reverse:
+            return reverse[value]
+        return value
+
+    key = kwargs.get("key")
+    if key is not None and key != LANG_KEY:
+        try:
+            import streamlit as st
+
+            if key in st.session_state:
+                current = st.session_state[key]
+                fixed = restore(current)
+                if fixed is not current and fixed != current:
+                    st.session_state[key] = fixed
+        except Exception:
+            pass
+
+    if get_language() != DEFAULT_LANG:
+        value, positional = _arg_or_kw(tuple(args), kwargs, offset, "label")
+        if value is not None:
+            _set_arg(args, kwargs, offset, "label", translate(value), positional)
+        if isinstance(kwargs.get("help"), str):
+            kwargs["help"] = translate(kwargs["help"])
+        if original_fmt is None:
+            kwargs["format_func"] = lambda v: translate(str(v))
+        else:
+            kwargs["format_func"] = lambda v, _o=original_fmt: translate(_o(v))
+    return restore(func(*args, **kwargs))
+
+
 def _make_wrapper(func: Callable, kind: str, bound: bool) -> Callable:
     offset = 0 if bound else 1  # sınıf metodlarında args[0] = self
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
+        if kind == "choice":
+            return _choice_call(func, offset, args, kwargs)
         if get_language() == DEFAULT_LANG:
             return func(*args, **kwargs)
         args = list(args)
@@ -406,13 +478,6 @@ def _make_wrapper(func: Callable, kind: str, bound: bool) -> Callable:
             tr_arg(i0 + 2, "delta")
         elif kind == "label":
             tr_arg(i0, "label")
-        elif kind == "choice":
-            tr_arg(i0, "label")
-            original = kwargs.get("format_func")
-            if original is None:
-                kwargs["format_func"] = lambda v: translate(str(v))
-            else:
-                kwargs["format_func"] = lambda v, _o=original: translate(_o(v))
         elif kind == "tabs":
             value, positional = _arg_or_kw(tuple(args), kwargs, i0, "tabs")
             if value is not None:

@@ -136,3 +136,35 @@ def test_language_switch_translates_dashboard(archive_env, monkeypatch):
     page.run()
     assert not page.exception
     assert any(metric.label == "CR4 (Top 4 Operators)" for metric in page.metric)
+
+
+def test_choice_widget_returns_original_value_for_translated_label(english):
+    """Dil değişiminde gelen çevrilmiş etiket ("Overview") orijinal değere döner."""
+    options = ["Genel Bakış", "Bölgesel Analiz"]
+    fake_radio = lambda label, options, **kw: "Overview"  # noqa: E731
+    assert i18n._choice_call(fake_radio, 0, ("Gezinme", options), {}) == "Genel Bakış"
+    fake_multi = lambda label, options, **kw: ["Regional Analysis"]  # noqa: E731
+    assert i18n._choice_call(fake_multi, 0, ("Gezinme", options), {}) == ["Bölgesel Analiz"]
+
+
+@pytest.mark.parametrize("lang", ["tr", "en"])
+def test_stale_translated_page_value_does_not_crash(archive_env, monkeypatch, lang):
+    """Hata kaydı: dil değişiminde sayfa değeri 'Overview' kalınca KeyError oluşuyordu."""
+    from streamlit.testing.v1 import AppTest
+    from src.archive import daily_archive
+
+    data_dir, _ = archive_env
+    monkeypatch.setenv("LOCAL_DATA_DIR", str(data_dir.parent / "empty-local"))
+    monkeypatch.delenv("DASHBOARD_ALLOW_LIVE_COLLECTION", raising=False)
+    monkeypatch.delenv("EPDK_COLLECTION_ENABLED", raising=False)
+    monkeypatch.setenv("DASHBOARD_DEVELOPER_MODE", "false")
+    for day, count in [(25, 20), (26, 21)]:
+        write_snapshot(data_dir, make_payload(count), f"202611{day}_120000_a")
+        daily_archive.build_archive(data_dir, now=datetime(2026, 11, day, 23, tzinfo=timezone.utc))
+
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30)
+    app.session_state[i18n.LANG_KEY] = lang
+    app.session_state["active_nav_page"] = "Overview"
+    app.run()
+    assert not app.exception
+    assert app.session_state["active_nav_page"] == "Genel Bakış"
