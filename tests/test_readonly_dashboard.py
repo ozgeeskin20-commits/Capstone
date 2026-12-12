@@ -105,6 +105,7 @@ def test_actual_dashboard_refresh_filters_history_and_new_snapshot(archive_env, 
         "Türkiye Haritası",
         "Tarihsel Analiz",
         "Veri Kalitesi",
+        "Yatırım Senaryoları",
     ]
     assert not any("Yeniden Yükle" in button.label for button in app.button)
     assert len(app.get("plotly_chart")) >= 5
@@ -122,6 +123,23 @@ def test_actual_dashboard_refresh_filters_history_and_new_snapshot(archive_env, 
     app.run()
     assert not app.exception
     assert app.session_state["epdk_manifest"]["snapshot_id"] == "20261127_120000_new"
+    app.radio[0].set_value("Yatırım Senaryoları").run()
+    assert not app.exception
+    assert any(metric.label == "Önerilen ek DC soket" and metric.value == "10" for metric in app.metric)
+    app.slider(key="investment_budget").set_value(0).run()
+    assert not app.exception
+    assert any(metric.label == "Önerilen ek DC soket" and metric.value == "0" for metric in app.metric)
+    app.checkbox(key="investment_minimum").check().run()
+    assert not app.exception
+    assert any("karşılamıyor" in warning.value for warning in app.warning)
+    # Other pages retain their original navigation and state after the new page.
+    app.radio[0].set_value("Genel Bakış").run()
+    assert not app.exception
+    assert any(metric.label == "Kayıtlı İstasyon Sayısı" and metric.value == "22" for metric in app.metric)
+    for page in app.radio[0].options:
+        app.radio[0].set_value(page).run()
+        assert not app.exception, page
+        assert not app.error, page
     monkeypatch.setenv("DASHBOARD_DEVELOPER_MODE", "true")
     dev_app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
     assert not dev_app.exception
