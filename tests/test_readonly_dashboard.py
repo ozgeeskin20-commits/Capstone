@@ -91,19 +91,40 @@ def test_actual_dashboard_refresh_filters_history_and_new_snapshot(archive_env, 
         raise AssertionError("Dashboard cannot collect live data")
 
     monkeypatch.setattr(auto_collector, "EPDKApiClient", spy_client)
+    monkeypatch.setenv("DASHBOARD_DEVELOPER_MODE", "false")
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
     assert not app.exception
-    assert len(app.tabs) == 4
+    assert len(app.radio) >= 1
+    assert app.radio[0].options == [
+        "Genel Bakış",
+        "Bölgesel Analiz",
+        "Operatör Analizi",
+        "Rekabet Analizi",
+        "Güç ve Teknoloji",
+        "İstasyon Özellikleri",
+        "Türkiye Haritası",
+        "Tarihsel Analiz",
+        "Veri Kalitesi",
+    ]
+    assert not any("Yeniden Yükle" in button.label for button in app.button)
     assert len(app.get("plotly_chart")) >= 5
-    assert any(metric.label == "Yeni görülen istasyon" for metric in app.metric)
     assert any(metric.label == "Kayıtlı İstasyon Sayısı" and metric.value == "21" for metric in app.metric)
-    next(button for button in app.button if button.label == "🔄 Veriyi Yeniden Yükle").click().run()
+    ac_dc_ctrl = next(ctrl for ctrl in app.get("button_group") if "AC" in ctrl.options)
+    ac_dc_ctrl.set_value("AC").run()
     assert not app.exception
-    app.radio[0].set_value("AC").run()
+    next(button for button in app.button if button.label == "Sıfırla").click().run()
     assert not app.exception
+    app.radio[0].set_value("Tarihsel Analiz").run()
+    assert not app.exception
+    assert any(metric.label == "Yeni görülen istasyon" for metric in app.metric)
     write_snapshot(data_dir, make_payload(22), "20261127_120000_new")
     daily_archive.build_archive(data_dir, now=datetime(2026, 11, 27, 23, tzinfo=timezone.utc))
     app.run()
     assert not app.exception
     assert app.session_state["epdk_manifest"]["snapshot_id"] == "20261127_120000_new"
+    monkeypatch.setenv("DASHBOARD_DEVELOPER_MODE", "true")
+    dev_app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+    assert not dev_app.exception
+    next(button for button in dev_app.button if button.label == "🔄 Veriyi Yeniden Yükle").click().run()
+    assert not dev_app.exception
     assert not calls

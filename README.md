@@ -22,7 +22,15 @@ No specific future feature list is approved. See the [scope](docs/PROJECT_SCOPE.
 
 ## Current status and planned work
 
-The repository contains a Streamlit dashboard, the EPDK collector, and a GitHub Actions workflow that builds dated derived CSV archives. New builds preserve daily operator attribution and exact observed power levels. Earlier compact files lack that detail and cannot be reconstructed from totals. The dashboard provides a two-date station comparison; an observation is not an installation or closure date.
+The repository contains the EPDK collector, a GitHub Actions workflow that builds dated derived CSV archives, and a nine-page Streamlit dashboard integrated from the `irem` branch:
+
+- Market overview and province-level infrastructure comparisons.
+- Operator profiles, infrastructure shares and competition concentration.
+- Power levels and connector technologies.
+- Public/private access, source-reported green charging, brands and distribution companies.
+- An offline Türkiye map, historical comparisons and data-quality reporting.
+
+New archives preserve daily operator attribution and exact observed power levels. Earlier compact files lack that detail and cannot be reconstructed from totals. Historical operator comparisons use only compatible archive dates. Province comparisons use the stored dimension as a static geographic reference. Monthly and yearly growth remain unavailable until the archive covers the required horizons; a missing previous calendar day does not become a daily change. An observation is not an installation or closure date.
 
 The earlier external Colab proof of concept is distinct from the repository-integrated pipeline; its historical coverage has not been established.
 
@@ -34,6 +42,8 @@ The current implementation uses Python, Pandas, Streamlit and Plotly. From the r
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
+
+Install the updated requirements before opening the redesigned dashboard. Streamlit 1.68.0 is the verified integration baseline for its navigation, chart sizing and metric controls. Normal mode hides internal developer tools; set `DASHBOARD_DEVELOPER_MODE=true` only when local diagnostic controls are needed.
 
 The dashboard reads the newest stored observation by default. Stale/missing data, refreshes and the reload button do **not** enable live collection. Authorized local live collection requires both `DASHBOARD_ALLOW_LIVE_COLLECTION=true` and `EPDK_COLLECTION_ENABLED=true`; keep both unset in hosted deployments. The standalone collector retains its explicit collection gate.
 
