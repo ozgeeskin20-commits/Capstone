@@ -21,6 +21,11 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
+from src.i18n import install_translation, render_language_switch
+
+# Arayüz dili (Türkçe varsayılan / English): metinler ekrana basılmadan çevrilir.
+install_translation(st)
+
 from src.archive import history, repo_snapshot
 from src.auto_collector import (
     format_timestamp_istanbul,
@@ -215,6 +220,7 @@ with st.sidebar:
         '</div>',
         unsafe_allow_html=True,
     )
+    render_language_switch(st)
     active_page = st.radio(
         "Gezinme",
         options=NAV_PAGES,
