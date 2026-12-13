@@ -51,6 +51,36 @@ _HTML_TAG_RE = re.compile(r"</?[A-Za-z][^<>]*>")
 _HOVER_SPLIT_RE = re.compile(r"(%\{[^}]*\}|<[^>]+>)")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9*(])")
 
+# Yeni geliştirilen modüller/etiketler için alan sözlüğü (yalnızca tam eşleşme yoksa devreye girer)
+_FALLBACK_GLOSSARY = [
+    (r"\bSoket Sayısı\b", "Socket Count"),
+    (r"\bİstasyon Sayısı\b", "Station Count"),
+    (r"\bKurulu Güç\b", "Installed Power"),
+    (r"\bPazar Payı\b", "Market Share"),
+    (r"\bUltra-Hızlı\b", "Ultra-Fast"),
+    (r"\bKayıtlı\b", "Registered"),
+    (r"\bBenzersiz\b", "Unique"),
+    (r"\bOrtalama\b", "Average"),
+    (r"\bToplam\b", "Total"),
+    (r"\bOperatör\b", "Operator"),
+    (r"\bDağılımı\b", "Distribution"),
+    (r"\bDeğişimi\b", "Change"),
+    (r"\bKarşılaştırması\b", "Comparison"),
+    (r"\bAnalizi\b", "Analysis"),
+    (r"\bGünlük\b", "Daily"),
+    (r"\bHaftalık\b", "Weekly"),
+    (r"\bAylık\b", "Monthly"),
+    (r"\bBütçe\b", "Budget"),
+    (r"\bHedef\b", "Target"),
+    (r"\bMaliyet\b", "Cost"),
+    (r"\bTarih\b", "Date"),
+    (r"\bSoket\b", "Socket"),
+    (r"\bİstasyon\b", "Station"),
+    (r"\bPayı\b", "Share"),
+    (r"\bİl\b", "Province"),
+]
+_COMPILED_FALLBACK = [(re.compile(pat, re.IGNORECASE), rep) for pat, rep in _FALLBACK_GLOSSARY]
+
 _COMPILED_PATTERNS = [(re.compile(src), dst) for src, dst in PATTERNS]
 _missing: set = set()
 
@@ -117,6 +147,20 @@ def _lookup(core: str) -> Optional[str]:
     return None
 
 
+def _fallback_translate(core: str) -> str:
+    """Bilinmeyen yeni geliştirme metinleri için sayı ve alan terimi dönüşümü uygular."""
+    converted = _NUM_RE.sub(lambda m: _convert_number(m.group(0)), core)
+    # Tamamı büyük harf olan şirket/özel adları koru
+    if converted.isupper():
+        return converted
+    if not _TURKISH_HINT_RE.search(core) and not _TURKISH_WORD_RE.search(core):
+        return converted
+    result = converted
+    for rx, rep in _COMPILED_FALLBACK:
+        result = rx.sub(rep, result)
+    return result
+
+
 def _translate_core(core: str, depth: int = 0) -> str:
     hit = _lookup(core)
     if hit is not None:
@@ -140,9 +184,9 @@ def _translate_core(core: str, depth: int = 0) -> str:
             if head_t is not None:
                 return f"{head_t} {_translate_piece(tail, depth + 1)}"
 
-    # Çeviri yoksa metni koru, yalnızca sayı biçimini çevir
+    # Çeviri yoksa alan sözlüğü fallback'i uygula ve eksik raporuna kaydet
     _record_missing(core)
-    return _NUM_RE.sub(lambda m: _convert_number(m.group(0)), core)
+    return _fallback_translate(core)
 
 
 def _translate_piece(text: str, depth: int = 0) -> str:

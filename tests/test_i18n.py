@@ -168,3 +168,17 @@ def test_stale_translated_page_value_does_not_crash(archive_env, monkeypatch, la
     app.run()
     assert not app.exception
     assert app.session_state["active_nav_page"] == "Genel Bakış"
+
+
+def test_investment_page_and_future_fallback_translations(monkeypatch):
+    from src.i18n import translate
+
+    monkeypatch.setattr("src.i18n.get_language", lambda: "en")
+    assert translate("Yatırım Senaryoları", lang="en") == "Investment Scenarios"
+    assert translate("Seçilen bütçe: 10.000.000 TL", lang="en") == "Selected budget: 10,000,000 TRY"
+    assert translate("**İstanbul** · ağırlık %51,5", lang="en") == "**İstanbul** · weight 51.5%"
+    # Unseen future develop label uses domain glossary fallback + number formatting
+    fallback = translate("Günlük Ultra-Hızlı Soket Dağılımı: 1.250", lang="en")
+    assert "Daily" in fallback and "Ultra-Fast" in fallback and "Socket" in fallback and "1,250" in fallback
+    # Uppercase company names remain unchanged
+    assert translate("ÖRNEK ENERJİ ANONİM ŞİRKETİ", lang="en") == "ÖRNEK ENERJİ ANONİM ŞİRKETİ"

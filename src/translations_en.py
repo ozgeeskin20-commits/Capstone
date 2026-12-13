@@ -466,6 +466,107 @@ EXACT = {
     "Yerel Arşiv Seç": "Select Local Archive",
     "Yerel Dosya Yükle": "Upload Local File",
     "Dosya Seç (CSV / JSON / ZIP)": "Choose File (CSV / JSON / ZIP)",
+    # Yatırım Senaryoları (Sayfa 10)
+    "Yatırım Senaryoları": "Investment Scenarios",
+    "Bütçe dağıtım senaryosu · 5 pilot il · Ek DC soket": "Budget allocation scenario · 5 pilot provinces · Additional DC sockets",
+    "Bu bütçeyle hangi il hedeflerine ne kadar yatırım ayırabilirim?": "How much can I allocate to each province target with this budget?",
+    "Hedefleri ve maliyetleri siz belirlersiniz.": "You set the targets and unit costs.",
+    "Model, geçmiş tüketim ağırlıklarıyla bu hedefler arasında dağıtım yapar; gelecekteki talebi veya kârı hesaplamaz.":
+        "The model allocates across these targets using past consumption weights; it does not forecast future demand or profit.",
+    "Diğer sayfalardaki filtreler bu senaryoyu etkilemez.": "Filters on other pages do not affect this scenario.",
+    "Toplam bütçe (TL)": "Total budget (TRY)",
+    "Her ile en az 1 soket": "At least 1 socket per province",
+    "İl hedefleri ve maliyetleri": "Province targets and costs",
+    "Demo başlangıcı: il başına 4 ek soket, soket başına 1.000.000 TL.":
+        "Demo baseline: 4 additional sockets per province at 1,000,000 TRY per socket.",
+    "Hedefler ölçülmüş ihtiyaç değildir; maliyetler teklif değildir.":
+        "Targets are not measured demand; costs are not vendor quotes.",
+    "Soket maliyeti (TL)": "Socket cost (TRY)",
+    "Ek soket hedefi": "Additional socket target",
+    "Tüm seçili hedeflerin maliyeti": "Cost of all selected targets",
+    "Bütçenin karşılığı": "Budget allocation summary",
+    "Önerilen ek DC soket": "Recommended extra DC sockets",
+    "Kullanılan bütçe": "Used budget",
+    "İl hedeflerini geçmiş enerji tüketimiyle ağırlıklandırır; gerçek talep veya kâr değildir.":
+        "Weights province targets by past energy consumption; not real demand or profit.",
+    "Ağırlıklı hedef karşılama": "Weighted target fulfillment",
+    "Ek DC soket adedi": "Additional DC socket count",
+    "Dengeli dağıtım": "Balanced allocation",
+    "Ek DC soket": "Additional DC sockets",
+    "Model önerisi": "Model recommendation",
+    "Hedef karşılandı": "Target funded",
+    "Model harcaması": "Model spend",
+    "Bu dağılım neden önerildi?": "Why was this allocation recommended?",
+    "Her ek soket, o ilin hedefinin bir bölümünü karşılar.": "Each additional socket fulfills a share of that province's target.",
+    "Model bu katkıyı ilin geçmiş tüketim ağırlığı ve soket maliyetiyle birlikte değerlendirir.":
+        "The model weighs that contribution alongside the province's historical consumption weight and socket cost.",
+    "Aynı maliyet ve hedefte, ağırlığı büyük il öncelik kazanır.":
+        "At equal cost and target, the province with the higher weight takes priority.",
+    "Hedef üst sınırına gelince başka illere geçilir.": "Once a target cap is reached, allocation moves to other provinces.",
+    "Asgari koşul açıksa önce bütün illerin alt sınırı sağlanır.":
+        "When the minimum constraint is enabled, every province's lower bound is met first.",
+    "Bu illerde gerçek ihtiyaç olmadığı sonucu çıkarılamaz; sonuç seçtiğiniz amaç ve kısıtlara bağlıdır.":
+        "This does not imply those provinces lack real demand; the outcome reflects your chosen objective and constraints.",
+    "Dengeli yöntem, hedefinin en azını karşılamış ve bütçesi bir sokete yeten ile sırayla soket ekler.":
+        "The balanced baseline iteratively adds one socket to the province with the lowest target fulfillment that fits the remaining budget.",
+    "Eşitlikte tabloda önce gelen il seçilir.": "Ties are broken by table order.",
+    "İki yöntemin harcaması ve soket adedi farklı olabilir.": "Spend and socket counts may differ between the two methods.",
+    "Bütçe değişirse sonuç nasıl değişir?": "How does the outcome change as the budget varies?",
+    "Bütçe (milyon TL)": "Budget (million TRY)",
+    "Ağırlıklı hedef skoru (%)": "Weighted target score (%)",
+    "Bütçe": "Budget",
+    "Aynı maliyet, hedef ve asgari koşullarla seçili bütçe noktaları yeniden çözülür.":
+        "The selected budget points are re-solved under the same costs, targets, and minimum constraints.",
+    "Çizgi noktalar arasında görsel bir bağlantıdır; çözülmemiş ara bütçeler için kesin skor ifade etmez.":
+        "Lines visually connect sampled points; they do not represent exact scores for unsolved intermediate budgets.",
+    "Asgari koşula yetmeyen bütçeler boş bırakılır.": "Budgets insufficient for the minimum constraint are left blank.",
+    "Gelecek zaman veya talep tahmini değildir.": "This is not a future-time or demand forecast.",
+    "Gözlenen veri ile varsayım arasındaki fark": "Observed data vs. scenario assumptions",
+    "**Gözlenen veri:** [EPDK Ekim 2026 aylık raporu](https://epdk.gov.tr/Detay/DownloadDocument?id=NlO0s9IUgwE=), sayfa 16; gerçekleşen AC/DC toplam enerji tüketimi.":
+        "**Observed data:** [EPDK October 2026 monthly report](https://epdk.gov.tr/Detay/DownloadDocument?id=NlO0s9IUgwE=), page 16; realized total AC/DC energy consumption.",
+    "**Varsayım:** girdiğiniz bütçe, soket maliyeti ve il hedefleri.":
+        "**Assumptions:** the budget, socket costs, and province targets you enter.",
+    "Başlangıç değerleri gerçek teklif veya kapasite açığı değildir.":
+        "Default values are not vendor quotes or measured capacity gaps.",
+    "**Tahmin edilmeyen:** gelecekteki müşteri sayısı, şarj ihtiyacı, ek yatırımın getireceği tüketim ve kâr.":
+        "**Not forecast:** future customer counts, charging demand, or incremental consumption and profit.",
+    "Ekim tüketimi (MWh)": "October consumption (MWh)",
+    "Beş il içindeki ağırlık": "Weight within 5 provinces",
+    "Mevcut halka açık DC soket": "Current public DC sockets",
+    "Beş il toplamı 47.900 MWh; ağırlıklar Türkiye geneli pazar payı değildir.":
+        "Five-province total is 47,900 MWh; weights are not national market shares.",
+    "Altyapı ile tüketim dönemi/kapsamı farklıdır; mevcut DC sayısı yalnızca bağlamdır.":
+        "Infrastructure and consumption differ in period/scope; current DC counts are context only.",
+    "Gözlem olmayan il boş kalır.": "Provinces without an observation remain blank.",
+    "Bu tablodan kapasite açığı veya kullanım oranı hesaplanmaz.":
+        "Capacity gaps or utilization rates cannot be derived from this table.",
+    "Modeli adım adım anla: semboller ve kısıtlar": "Understand the model step by step: symbols and constraints",
+    "Soru: Seçtiğim bütçe ve soket hedefleriyle hangi illere kaç ek DC soket ayırabilirim?":
+        "Question: Given my budget and socket targets, how many extra DC sockets should be allocated to each province?",
+    "Sembol": "Symbol",
+    "Anlamı": "Meaning",
+    "Rolü": "Role",
+    "Amaç: ağırlıklı hedef karşılama oranını artır.": "Objective: maximize weighted target fulfillment.",
+    "Hedefinin yarısını karşılayan bir ilin katkısı, o ilin ağırlığının yarısıdır.":
+        "A province fulfilling half its target contributes half of its weight.",
+    "İstanbul'un ağırlığı yaklaşık %51,5 ise 4 hedefin 2'si yaklaşık 25,7 puan katkı verir.":
+        "If Istanbul's weight is ~51.5%, fulfilling 2 of 4 target sockets contributes ~25.7 points.",
+    "Ekrandaki toplam skor, bu katkıların toplamının 100 ile çarpımıdır; kâr veya müşteri kapsaması değildir.":
+        "The total score shown is the sum of these contributions times 100; it is not profit or customer coverage.",
+    "Bütçe kısıtı:** tüm illerin maliyet toplamı bütçeyi aşamaz.":
+        "Budget constraint:** total cost across all provinces cannot exceed the budget.",
+    "Örneğin 10 milyon TL bütçe ve her yerde 1 milyon TL/soket maliyet varsa toplam en fazla 10 soket alınabilir.":
+        "For example, with a 10M TRY budget and 1M TRY/socket everywhere, at most 10 sockets can be funded.",
+    "İl sınırları:** asgari koşulu sağla ve seçilen hedefi aşma.":
+        "Province bounds:** satisfy the minimum requirement and do not exceed the chosen target.",
+    "Tᵢ = 4 ise o ile en çok 4 soket verilir. m = 0 olduğunda bazı iller sıfır alabilir; m = 1 seçilirse beş ilin her biri en az bir soket almalıdır.":
+        "If Tᵢ = 4, at most 4 sockets go to that province. When m = 0 some provinces may receive 0; when m = 1 each of the five provinces must receive at least 1 socket.",
+    "Bütçe buna yetmezse çözüm yoktur.": "If the budget is insufficient, no feasible solution exists.",
+    "Tam sayı koşulu:** 2,5 soket seçilemez.": "Integrality:** fractional sockets like 2.5 cannot be selected.",
+    "Hedefler pozitiftir; x alt sınır nedeniyle negatif olamaz.":
+        "Targets are positive; x cannot be negative due to the lower bound.",
+    "Model seçimi tam dinamik programlamayla yapılır; aynı skorda daha düşük harcama tercih edilir.":
+        "Selection uses exact dynamic programming; lower spend breaks ties at equal scores.",
 }
 
 TEMPLATES = {
@@ -554,9 +655,22 @@ TEMPLATES = {
         "Operator archive coverage: `{0}` – `{1}` ({2} days). Older archives before this date have no operator identity, so it is not reconstructed retroactively.",
     # Hata mesajları
     "Yinelenen Soket ID: {0}": "Duplicate Socket ID: {0}",
+    # Yatırım Senaryoları
+    "Seçilen bütçe: {0} TL": "Selected budget: {0} TRY",
+    "Bir soket: {0} TL · {1} soket hedefi: {2} TL": "One socket: {0} TRY · {1} socket target: {2} TRY",
+    "Bütün hedeflere ulaşmak için eksik bütçe: {0} TL.": "Budget shortfall to reach all targets: {0} TRY.",
+    "{0} puan dengeli dağıtıma göre": "{0} pts vs. balanced allocation",
+    "Kalan bütçe: {0} TL.": "Remaining budget: {0} TRY.",
+    "Modelin hedef skoru **%{0}**, dengeli yöntemin skoru **%{1}**.":
+        "Model target score **{0}%**, balanced method score **{1}%**.",
+    "Fark yalnızca tanımlı hedef ölçütüne aittir.": "The difference applies only to the defined target metric.",
+    "Altyapı gözlemi: {0}.": "Infrastructure observation: {0}.",
+    "{0} TL": "{0} TRY",
 }
 
 PATTERNS = [
+    (r"^\*\*(.+)\*\* · ağırlık %(.+)$", "**{0}** · weight {1}%"),
+    (r"^Bu senaryoda sıfır alan iller: \*\*(.+)\*\*\.$", "Provinces receiving zero in this scenario: **{0}**."),
     (r"^(.+) — Önde Gelen Operatörler$", "{0} — Leading Operators"),
     (r"^(.+) — Coğrafi Ayak İzi$", "{0} — Geographic Footprint"),
     (r"^Pareto Yoğunlaşma Eğrisi — (.+) \(İlk (\d+) Operatör\)$", "Pareto Concentration Curve — {0} (Top {1} Operators)"),
