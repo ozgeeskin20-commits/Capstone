@@ -30,6 +30,8 @@ The repository contains the EPDK collector, a GitHub Actions workflow that build
 - Public/private access, source-reported green charging, brands and distribution companies.
 - An offline Türkiye map, historical comparisons and data-quality reporting.
 
+On the isolated `feature/investment-optimizer` branch, an additional **Yatırım Senaryoları** page compares budget-constrained DC socket allocations across five pilot provinces. Costs and targets are editable demo assumptions; October 2026 EPDK energy observations supply activity weights. This is target fulfillment, not profit or unmet-demand forecasting. Existing nine pages are retained; see [model, data and limitations](docs/analysis/INVESTMENT_SCENARIOS.md).
+
 New archives preserve daily operator attribution and exact observed power levels. Earlier compact files lack that detail and cannot be reconstructed from totals. Historical operator comparisons use only compatible archive dates. Province comparisons use the stored dimension as a static geographic reference. Monthly and yearly growth remain unavailable until the archive covers the required horizons; a missing previous calendar day does not become a daily change. An observation is not an installation or closure date.
 
 The earlier external Colab proof of concept is distinct from the repository-integrated pipeline; its historical coverage has not been established.

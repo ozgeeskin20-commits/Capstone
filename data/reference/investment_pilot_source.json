@@ -1,0 +1,12 @@
+{
+  "publisher": "EPDK",
+  "title": "Şarj Hizmeti Piyasası Aylık İstatistikleri — Ekim 2026",
+  "period": "2026-10",
+  "pdf_page": 16,
+  "url": "https://epdk.gov.tr/Detay/DownloadDocument?id=NlO0s9IUgwE=",
+  "pdf_sha256": "8e23a3b462cc1b952b052b7672b3e49b77170c4e29607917a17958af378fe5ca",
+  "scope": "Ticari şarj faaliyeti, AC/DC toplam gerçekleşen enerji tüketimi; ilk on il grafiğinden beş pilot il.",
+  "pilot_total_mwh": 47900,
+  "transcription_checked": "2026-12-12",
+  "limitations": "Enerji ağırlığı karşılanmamış DC talebi değildir. Beş il ülkeyi temsil etmez. Maliyet ve ek soket hedefleri demo varsayımlarıdır."
+}

@@ -20,6 +20,11 @@ The entries below summarize explicit project-owner requests and the approved doc
 | REQ-012 | Confirmed | After the complete architecture decision set has been reviewed and approved by the user, record all accepted architectural decisions in GitHub Issues. | Project owner's instruction of 2026-10-30, formally registered on 2026-11-03; grouping remains unresolved in [Q-005](OPEN_QUESTIONS.md). |
 | REQ-013 | Confirmed | Analyze monthly and yearly charging station counts; monthly new-installation analysis requires appropriate dated historical evidence or a validated collection methodology. | Project owner's approved 2026-11-03 core classification; related to REQ-003; see traceability clarification below and [data limitations](../DATA_SOURCES.md). |
 | REQ-014 | Confirmed | Analyze power-class distribution and compare charging network operators by installed power. | Project owner's approved 2026-11-03 core classification; related to REQ-002 and REQ-003; see traceability clarification below. |
+| REQ-015 | Confirmed | Implement the approved budget-constrained DC socket allocation demo on a separate `Yatırım Senaryoları` dashboard page and an isolated feature branch, preserving the existing nine pages. Clearly distinguish observed activity data from assumed investment costs and targets. No commit or push is authorized in this phase. | Owner's explicit 2026-12-12 instruction after reviewing the interactive demo. Scope tier not assigned; no Siemens acceptance inferred. |
+
+### Scoped exception to REQ-007
+
+On 2026-12-12 the owner explicitly requested a separate branch for REQ-015. For this isolated demo, `feature/investment-optimizer` is authorized. The original two-branch rule is retained above as history and remains the default for unrelated work. This exception does not authorize merge, commit or publication.
 
 ## Scope tiers and decision links
 
@@ -46,6 +51,7 @@ No additional requirement has been recorded in these categories. Open questions 
 
 ## Change history
 
+- 2026-12-12: Added owner-approved REQ-015 and the explicitly requested scoped branch exception to REQ-007. Existing requirements and history are retained. No authorization to commit, push, merge or change the original nine pages is inferred.
 - 2026-10-30: Initial register created from the project owner's requests and approved documentation baseline; no existing requirement was changed or removed.
 - 2026-11-03: Added REQ-012 from the project owner's explicit governance hardening request; issue grouping remains unresolved.
 - 2026-11-03: Corrected REQ-012 provenance: the original conditional instruction was given on 2026-10-30 and formally registered on 2026-11-03. The earlier history entry is retained; the grouping strategy also requires approval before issue creation. The existing conditional instruction supplies authorization once its conditions are satisfied, consistent with REQ-010's approval requirement.

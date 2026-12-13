@@ -37,6 +37,7 @@ from src.auto_collector import (
     run_auto_collection,
 )
 from src.dashboard_controller import filter_dataset, handle_file_upload
+from src.investment_page import render_investment_page
 from src.data_loader import generate_synthetic_fixture, load_dataset
 from src.historical_analytics import (
     compute_historical_range_summary,
@@ -210,6 +211,7 @@ NAV_PAGES = [
     "Türkiye Haritası",
     "Tarihsel Analiz",
     "Veri Kalitesi",
+    "Yatırım Senaryoları",
 ]
 
 with st.sidebar:
@@ -453,6 +455,7 @@ PAGE_TITLES = {
     "Türkiye Haritası": "Türkiye Şarj Altyapısı Haritası",
     "Tarihsel Analiz": "Tarihsel Analiz ve Gelişim",
     "Veri Kalitesi": "Veri Kalitesi ve İstasyon Kayıtları",
+    "Yatırım Senaryoları": "Yatırım Senaryoları",
 }
 
 if active_page == "Genel Bakış":
@@ -1972,6 +1975,9 @@ elif active_page == "Tarihsel Analiz":
 # ==============================================================================
 # SAYFA 8: VERİ KALİTESİ
 # ==============================================================================
+elif active_page == "Yatırım Senaryoları":
+    render_investment_page(enriched_validated_df, snapshot_meta)
+
 else:
     q_cols = st.columns(4, gap="medium")
     q_cols[0].metric("Toplam Benzersiz İstasyon", _fmt_tr_int(geo_quality["total_unique_stations"]))
