@@ -10,9 +10,16 @@ name: Daily EPDK archive
 
 on:
   schedule:
-    # 08:40 UTC is 11:40 in Europe/Istanbul. GitHub may delay scheduled runs by
-    # a few minutes under load; an off-the-hour minute reduces that delay.
-    - cron: "40 8 * * *"
+    # The archive labels each observation by its Europe/Istanbul date, so a run
+    # that starts after 21:00 UTC is recorded under the NEXT day and the current
+    # day is lost. Observed delays grew from minutes to more than fifteen hours
+    # during December 2026, and 2026-12-07 and 2026-12-09 were lost that way.
+    #
+    # Two schedules, both early in the UTC day, so that even a long delay stays
+    # inside the same Istanbul day. The second is a safety net: --check-today
+    # makes it exit without collecting when the first run already succeeded.
+    - cron: "23 0 * * *"
+    - cron: "23 9 * * *"
   workflow_dispatch:
 
 permissions:
