@@ -36,8 +36,9 @@ from src.auto_collector import (
     parse_manifest_timestamp,
     run_auto_collection,
 )
-from src.dashboard_controller import filter_dataset, handle_file_upload
+from src.dashboard_controller import describe_active_filters, filter_dataset, handle_file_upload
 from src.investment_page import render_investment_page
+from src.lifecycle_page import render_lifecycle_section
 from src.ev_transition import DEFAULT_TRANSITION_DURATION_MS, render_ev_tab_transition
 from src.data_loader import generate_synthetic_fixture, load_dataset
 from src.historical_analytics import (
@@ -495,21 +496,45 @@ valid_powers = (
 min_power = float(valid_powers.min()) if not valid_powers.empty else 0.0
 max_power = float(valid_powers.max()) if not valid_powers.empty else 500.0
 
+
+def _options(column: str) -> list:
+    """Distinct non-empty values of a station attribute, or [] when absent."""
+    if column not in enriched_validated_df.columns:
+        return []
+    return sorted(enriched_validated_df[column].dropna().astype(str).unique().tolist())
+
+
+available_provinces = _options("province_name")
+available_service_types = _options("service_type")
+available_brands = _options("brand")
+
 if "filter_operators" not in st.session_state:
     st.session_state["filter_operators"] = []
 if "filter_current_type" not in st.session_state:
     st.session_state["filter_current_type"] = "Tümü"
 if "filter_power_range" not in st.session_state:
     st.session_state["filter_power_range"] = (float(min_power), float(max_power))
+for _key, _default in (
+    ("filter_provinces", []),
+    ("filter_service_types", []),
+    ("filter_brands", []),
+    ("filter_green", "Tümü"),
+):
+    if _key not in st.session_state:
+        st.session_state[_key] = _default
 
 
 def _reset_filters() -> None:
     st.session_state["filter_operators"] = []
     st.session_state["filter_current_type"] = "Tümü"
     st.session_state["filter_power_range"] = (float(min_power), float(max_power))
+    st.session_state["filter_provinces"] = []
+    st.session_state["filter_service_types"] = []
+    st.session_state["filter_brands"] = []
+    st.session_state["filter_green"] = "Tümü"
 
 
-def _render_filter_controls() -> Tuple[list, str, Tuple[float, float]]:
+def _render_filter_controls() -> Tuple[list, str, Tuple[float, float], list, list, str, list]:
     with st.container(border=True):
         fc1, fc2, fc3, fc4 = st.columns([2.2, 1.35, 2.0, 0.75], gap="medium", vertical_alignment="bottom")
         with fc1:
@@ -545,19 +570,123 @@ def _render_filter_controls() -> Tuple[list, str, Tuple[float, float]]:
                 use_container_width=True,
                 help="Tüm filtreleri varsayılan değerlere döndürür.",
             )
-    return ops, c_type, p_rng
+
+        # İstasyon düzeyi filtreler: hangi istasyonların kapsamda olduğunu belirler.
+        sc1, sc2, sc3, sc4 = st.columns([2.2, 1.6, 1.5, 1.6], gap="medium", vertical_alignment="bottom")
+        with sc1:
+            provs = st.multiselect(
+                "İl",
+                options=available_provinces,
+                placeholder="Tüm iller",
+                key="filter_provinces",
+            )
+        with sc2:
+            services = st.multiselect(
+                "Hizmet Şekli",
+                options=available_service_types,
+                placeholder="Halka açık + özel",
+                key="filter_service_types",
+                help="Halka kapalı istasyonlar yalnızca kendi filolarına hizmet verir.",
+            )
+        with sc3:
+            green = st.segmented_control(
+                "Yeşil Şarj",
+                options=["Tümü", "EVET", "HAYIR"],
+                key="filter_green",
+            )
+            if green is None:
+                green = "Tümü"
+        with sc4:
+            brands = st.multiselect(
+                "Marka",
+                options=available_brands,
+                placeholder="Tüm markalar",
+                key="filter_brands",
+            )
+    return ops, c_type, p_rng, provs, services, green, brands
 
 
-# Üst yatay filtre araç çubuğu yalnızca harita / veri gezgini sayfalarında üstte yer alır;
-# Genel Bakış ilk ekranında gösterilmez (sayfa altındaki kapalı kontrol alanına alınır).
+# Harita ve veri gezgini sayfalarında filtreleme işin kendisidir, bu yüzden araç çubuğu açık durur.
+# Genel Bakış'ta ise kapalı bir bölüm olarak başlığın hemen altında yer alır: filtreler artık her
+# sayfayı etkilediği için erişilebilir olmaları gerekir, ancak açık bir çubuk ilk ekranı KPI'lardan
+# önce doldururdu.
 if active_page in ("Türkiye Haritası", "Veri Kalitesi"):
-    selected_operators, selected_type, power_range = _render_filter_controls()
+    (
+        selected_operators,
+        selected_type,
+        power_range,
+        selected_provinces,
+        selected_service_types,
+        selected_green,
+        selected_brands,
+    ) = _render_filter_controls()
+elif active_page == "Genel Bakış":
+    with st.expander("Kapsam Filtreleri", expanded=False):
+        (
+            selected_operators,
+            selected_type,
+            power_range,
+            selected_provinces,
+            selected_service_types,
+            selected_green,
+            selected_brands,
+        ) = _render_filter_controls()
 else:
     selected_operators = st.session_state.get("filter_operators", [])
     selected_type = st.session_state.get("filter_current_type") or "Tümü"
     power_range = st.session_state.get("filter_power_range", (float(min_power), float(max_power)))
+    selected_provinces = st.session_state.get("filter_provinces", [])
+    selected_service_types = st.session_state.get("filter_service_types", [])
+    selected_green = st.session_state.get("filter_green") or "Tümü"
+    selected_brands = st.session_state.get("filter_brands", [])
 
 filter_all_ops = len(selected_operators) == 0
+
+
+def _active_filter_labels() -> list:
+    """Short labels for every filter that is currently narrowing the dataset."""
+    return describe_active_filters(
+        selected_operators=selected_operators,
+        selected_type=selected_type,
+        power_range=power_range,
+        min_power=min_power,
+        max_power=max_power,
+        selected_provinces=selected_provinces,
+        selected_service_types=selected_service_types,
+        selected_green=selected_green,
+        selected_brands=selected_brands,
+    )
+
+
+def _render_scope_notice() -> None:
+    """
+    Warns that an analysis page is reporting a filtered subset, not the whole registry.
+
+    Pages that carry market-level measures (operator shares, HHI, CR4) are easy to
+    misread once a filter is on, so the active scope is stated on the page itself
+    rather than only in the filter bar, which these pages do not display. A reset
+    control is offered alongside, because otherwise the filter could only be
+    cleared by navigating back to a page that shows the bar.
+    """
+    labels = _active_filter_labels()
+    if not labels:
+        return
+    with st.container(border=True):
+        nc1, nc2 = st.columns([5.0, 1.2], gap="medium", vertical_alignment="center")
+        with nc1:
+            st.markdown(
+                "**Bu sayfadaki tüm göstergeler seçili kapsamla sınırlıdır — "
+                "Türkiye geneli değildir.**  \n"
+                + " · ".join(labels)
+            )
+        with nc2:
+            st.button(
+                "Filtreleri Sıfırla",
+                on_click=_reset_filters,
+                use_container_width=True,
+                key="scope_notice_reset",
+                help="Tüm filtreleri kaldırır ve sayfayı Türkiye geneline döndürür.",
+            )
 
 
 # ------------------------------------------------------------------------------
@@ -571,6 +700,10 @@ filter_cache_key = (
     tuple(selected_operators),
     selected_type,
     (float(power_range[0]), float(power_range[1])),
+    tuple(selected_provinces),
+    tuple(selected_service_types),
+    selected_green,
+    tuple(selected_brands),
 )
 cached_bundle = st.session_state.get(_FILTER_CACHE_KEY)
 
@@ -590,6 +723,10 @@ else:
         power_range=power_range,
         min_power=min_power,
         max_power=max_power,
+        selected_provinces=selected_provinces,
+        selected_service_types=selected_service_types,
+        selected_green=selected_green,
+        selected_brands=selected_brands,
     )
     kpis = compute_kpis(filtered_df)
     province_summary_df = compute_province_summary(
@@ -628,19 +765,18 @@ if is_dev_mode:
 
 
 # ==============================================================================
-# SAYFA 1: GENEL BAKIŞ (Temiz İlk Ekran: Başlık -> KPI -> Harita & Grafikler -> Alt Filtreler)
+# SAYFA 1: GENEL BAKIŞ (Temiz İlk Ekran: Başlık -> Kapsam Filtreleri -> KPI -> Harita & Grafikler)
 # ==============================================================================
 if active_page == "Genel Bakış":
+    _render_scope_notice()
     if filtered_df.empty:
-        st.info("Seçili filtre kriterlerine uygun kayıt bulunamadı. Sayfanın altındaki kapsam filtrelerinden sıfırlayabilirsiniz.")
+        st.info("Seçili filtre kriterlerine uygun kayıt bulunamadı. Başlığın altındaki Kapsam Filtreleri bölümünden sıfırlayabilirsiniz.")
     else:
         has_sockets = snapshot_meta.get("has_socket_data", True) and summary.unique_sockets > 0
-        is_unfiltered = (
-            bool(filter_all_ops)
-            and selected_type == "Tümü"
-            and float(power_range[0]) <= float(min_power)
-            and float(power_range[1]) >= float(max_power)
-        )
+        # Tarihsel karşılaştırma yalnızca filtresiz görünümde anlamlıdır: arşiv serisi Türkiye
+        # genelini sayar, dolayısıyla filtrelenmiş bir bugünü filtresiz bir düne kıyaslamak
+        # gerçek olmayan bir düşüş üretirdi. İstasyon düzeyi filtreler de bu kontrole dahildir.
+        is_unfiltered = not _active_filter_labels()
         hist_delta = _compute_historical_delta() if is_unfiltered else None
 
         # 1. KPI Kartları (3x2 Dengeli Düzen)
@@ -885,15 +1021,12 @@ if active_page == "Genel Bakış":
                 except (OSError, ValueError, KeyError):
                     st.warning("Tarihsel seri şu anda görüntülenemiyor.")
 
-    # 5. Genel Bakış için alt bölümde ikincil kapsam filtreleri
-    with st.expander("Kapsam Filtreleri", expanded=False):
-        _render_filter_controls()
-
 
 # ==============================================================================
 # SAYFA 2: BÖLGESEL ANALİZ (81 İl Özet, Sıralama, İl Profili, Çoklu İl Karşılaştırması)
 # ==============================================================================
 elif active_page == "Bölgesel Analiz":
+    _render_scope_notice()
     sorted_provs = province_summary_df.sort_values(
         by=["unique_sockets", "unique_stations", "province_code"], ascending=[False, False, True]
     ).reset_index(drop=True)
@@ -990,7 +1123,7 @@ elif active_page == "Bölgesel Analiz":
         with st.container(border=True):
             st.markdown(f'<div class="chart-heading">{selected_prov_name} — Önde Gelen Operatörler</div>', unsafe_allow_html=True)
             st.markdown('<div class="chart-subcaption">İl içindeki kayıtlı soket dağılımı (ilk 10)</div>', unsafe_allow_html=True)
-            prov_ops = compute_province_operator_breakdown(enriched_validated_df, prov_code)
+            prov_ops = compute_province_operator_breakdown(filtered_df, prov_code)
             if not prov_ops.empty:
                 p_top = prov_ops.head(10).copy()
                 p_top["Operatör (Kısa)"] = p_top["operator_name"].apply(_shorten_operator_label)
@@ -1095,9 +1228,10 @@ elif active_page == "Bölgesel Analiz":
 # SAYFA 3: OPERATÖR ANALİZİ
 # ==============================================================================
 elif active_page == "Operatör Analizi":
-    op_summary_df = compute_operator_summary(enriched_validated_df)
+    _render_scope_notice()
+    op_summary_df = compute_operator_summary(filtered_df)
     if op_summary_df.empty:
-        st.info("Operatör verisi bulunamadı.")
+        st.info("Seçili kapsamda operatör verisi bulunamadı. Filtreleri gevşetmeyi deneyin.")
     else:
         op_names = op_summary_df["operator_name"].tolist()
         with st.container(border=True):
@@ -1163,7 +1297,7 @@ elif active_page == "Operatör Analizi":
         )
 
         # Operatör Coğrafi Ayak İzi (60:40) + En Güçlü İller
-        presence_df = compute_operator_province_presence(enriched_validated_df, chosen_op)
+        presence_df = compute_operator_province_presence(filtered_df, chosen_op)
         presence_df["has_observed_infrastructure"] = presence_df["unique_sockets"] > 0
 
         om_left, om_right = st.columns([1.5, 1], gap="medium")
@@ -1266,7 +1400,11 @@ elif active_page == "Operatör Analizi":
 # SAYFA 4: REKABET ANALİZİ (HHI, CR4, CR8, Pareto, İl Bazlı Yoğunlaşma)
 # ==============================================================================
 elif active_page == "Rekabet Analizi":
-    op_summary_df = compute_operator_summary(enriched_validated_df)
+    _render_scope_notice()
+    op_summary_df = compute_operator_summary(filtered_df)
+    if op_summary_df.empty:
+        st.info("Seçili kapsamda rekabet ölçütü hesaplanacak operatör bulunamadı. Filtreleri gevşetmeyi deneyin.")
+        st.stop()
     with st.container(border=True):
         basis_label = st.segmented_control(
             "Yoğunlaşma Ölçüm Bazı",
@@ -1322,7 +1460,7 @@ elif active_page == "Rekabet Analizi":
         f"Kimliği belirsiz soket: {_fmt_tr_int(conc_metrics.get('unidentified_operator_sockets', 0))}."
     )
 
-    prov_conc_df = compute_province_competition(enriched_validated_df, min_sockets=10)
+    prov_conc_df = compute_province_competition(filtered_df, min_sockets=10)
 
     cm_left, cm_right = st.columns([1.25, 1], gap="medium")
     with cm_left:
@@ -1419,8 +1557,12 @@ elif active_page == "Rekabet Analizi":
 # SAYFA 5: GÜÇ VE TEKNOLOJİ ANALİZİ
 # ==============================================================================
 elif active_page == "Güç ve Teknoloji":
-    pt_summary, sck_tier_df, stn_tier_df = compute_power_technology_summary(enriched_validated_df)
-    subtype_info = compute_connector_subtype_analytics(enriched_validated_df)
+    _render_scope_notice()
+    if filtered_df.empty:
+        st.info("Seçili kapsamda soket bulunamadı. Filtreleri gevşetmeyi deneyin.")
+        st.stop()
+    pt_summary, sck_tier_df, stn_tier_df = compute_power_technology_summary(filtered_df)
+    subtype_info = compute_connector_subtype_analytics(filtered_df)
 
     pk1 = st.columns(3, gap="medium")
     pk1[0].metric(
@@ -1543,7 +1685,7 @@ elif active_page == "Güç ve Teknoloji":
 
     with st.container(border=True):
         st.markdown('<div class="chart-heading">Gözlenen Ayrık Soket Güç Değerleri (İlk 20 Değer, kW*)</div>', unsafe_allow_html=True)
-        obs_pwr = get_observed_power_distribution(enriched_validated_df)
+        obs_pwr = get_observed_power_distribution(filtered_df)
         if not obs_pwr.empty:
             top_vals = obs_pwr.groupby("Güç (kW)")["Soket Sayısı"].sum().nlargest(20).index
             obs_plot = obs_pwr[obs_pwr["Güç (kW)"].isin(top_vals)].copy()
@@ -1571,6 +1713,7 @@ elif active_page == "Güç ve Teknoloji":
 # SAYFA 6: İSTASYON ÖZELLİKLERİ (Halka Açık/Özel, Yeşil Şarj, Marka, EDAŞ)
 # ==============================================================================
 elif active_page == "İstasyon Özellikleri":
+    _render_scope_notice()
     attr_tab = st.segmented_control(
         "İstasyon Niteliği Boyutu",
         options=[
@@ -1586,7 +1729,7 @@ elif active_page == "İstasyon Özellikleri":
         attr_tab = "Halka Açık / Özel"
 
     if attr_tab == "Halka Açık / Özel":
-        svc_sum, svc_bk, svc_prov, svc_op = compute_service_type_analytics(enriched_validated_df)
+        svc_sum, svc_bk, svc_prov, svc_op = compute_service_type_analytics(filtered_df)
         sk = st.columns(4, gap="medium")
         sk[0].metric("Halka Açık İstasyon", _fmt_tr_int(svc_sum["public_stations"]), delta=f"Pay: %{_fmt_tr_float(svc_sum['public_station_pct'], 1)} · {_fmt_tr_int(svc_sum['public_sockets'])} soket", delta_color="off", delta_arrow="off")
         sk[1].metric("Özel İstasyon", _fmt_tr_int(svc_sum["private_stations"]), delta=f"Pay: %{_fmt_tr_float(svc_sum['private_station_pct'], 1)} · {_fmt_tr_int(svc_sum['private_sockets'])} soket", delta_color="off", delta_arrow="off")
@@ -1630,7 +1773,7 @@ elif active_page == "İstasyon Özellikleri":
             st.caption("Not: Özel sınıflı istasyonlar kamuya açık erişilebilir altyapı olarak değerlendirilmez.")
 
     elif attr_tab == "Yeşil Şarj İstasyonları":
-        gr_sum, gr_bk, gr_prov, gr_op = compute_green_station_analytics(enriched_validated_df)
+        gr_sum, gr_bk, gr_prov, gr_op = compute_green_station_analytics(filtered_df)
         gk = st.columns(4, gap="medium")
         gk[0].metric("Kaynak Beyanlı Yeşil İstasyon", _fmt_tr_int(gr_sum["green_stations"]), delta=f"{_fmt_tr_int(gr_sum['green_sockets'])} soket", delta_color="off", delta_arrow="off")
         gk[1].metric("Yeşil Olmayan İstasyon", _fmt_tr_int(gr_sum["non_green_stations"]), delta="Kaynak beyanı: HAYIR", delta_color="off", delta_arrow="off")
@@ -1658,7 +1801,7 @@ elif active_page == "İstasyon Özellikleri":
         st.caption("Açıklama: Bu sınıflandırma EPDK kaynak beyanına (yesilSarjIstasyonuMu) dayanır; doğrulanmış yenilenebilir elektrik tüketimi, fiili karbon tasarrufu veya emisyon azaltımı anlamına gelmez.")
 
     elif attr_tab == "Marka Zekâsı":
-        br_meta, br_df, br_prov, br_op = compute_brand_analytics(enriched_validated_df)
+        br_meta, br_df, br_prov, br_op = compute_brand_analytics(filtered_df)
         bk = st.columns(4, gap="medium")
         bk[0].metric("Tekil İstasyon Markası", _fmt_tr_int(br_meta["normalized_unique"]), delta=f"Ham yazım: {_fmt_tr_int(br_meta['raw_unique'])} · Birleşen harf grubu: {br_meta['merged_case_groups']}", delta_color="off", delta_arrow="off")
         bk[1].metric("Bilinmeyen Marka İstasyon", _fmt_tr_int(br_meta["unknown_stations"]), delta="Eksik değerler korunur", delta_color="off", delta_arrow="off")
@@ -1686,7 +1829,7 @@ elif active_page == "İstasyon Özellikleri":
             st.caption("Not: Yalnızca boşluk ve Türkçe büyük/küçük harf tutarsızlıkları muhafazakâr biçimde birleştirilmiştir; istasyon markaları şarj cihazı üreticisini temsil etmez.")
 
     else:
-        ed_df, ed_prov, ed_op = compute_distribution_company_analytics(enriched_validated_df)
+        ed_df, ed_prov, ed_op = compute_distribution_company_analytics(filtered_df)
         ek = st.columns(4, gap="medium")
         ek[0].metric("Dağıtım Şirketi Sayısı", _fmt_tr_int(len(ed_df)), delta="Geçerli lisans numarası ile gruplu", delta_color="off", delta_arrow="off")
         if not ed_df.empty:
@@ -1971,6 +2114,9 @@ elif active_page == "Tarihsel Analiz":
                         )
     except (OSError, ValueError, KeyError):
         st.error("Geçmiş arşiv verileri şu anda okunamıyor.")
+
+    st.divider()
+    render_lifecycle_section()
 
 
 # ==============================================================================

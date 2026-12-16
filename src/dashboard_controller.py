@@ -20,6 +20,10 @@ def filter_dataset(
     power_range: Tuple[float, float],
     min_power: float,
     max_power: float,
+    selected_provinces: Optional[List[str]] = None,
+    selected_service_types: Optional[List[str]] = None,
+    selected_green: str = "Tümü",
+    selected_brands: Optional[List[str]] = None,
 ) -> Tuple[pd.DataFrame, bool, str]:
     """
     Applies dashboard sidebar filters to validated charging dataset.
@@ -32,6 +36,12 @@ def filter_dataset(
       including socketless stations and rows with unknown power.
     - Explicit socket-level filter (selected_type != 'Tümü' or custom power range) filters sockets
       and explicitly labels the station population as 'Soket Kriterine Uyan İstasyonlar'.
+    - Station-level filters (province, service type, green declaration, brand) narrow the station
+      population without changing the socket-filter label: they select which stations are in scope,
+      not which sockets of a station qualify. An empty selection means "no restriction", so that a
+      filter the user has not touched never silently empties the result.
+    - A station-level filter whose column is absent from the data is ignored rather than treated as
+      matching nothing, so an older snapshot without the ADR-004 fields still renders.
     """
     if validated_df.empty:
         return validated_df.copy(), False, "Kayıtlı Tüm İstasyonlar"
@@ -46,7 +56,20 @@ def filter_dataset(
         else:
             filtered_df = filtered_df[filtered_df["operator_name"].isin(selected_operators)]
 
-    # 2. Socket-level filters
+    # 2. Station-level filters (ADR-003 province, ADR-004 retained source fields)
+    def _restrict(column: str, values: Optional[List[str]]) -> None:
+        nonlocal filtered_df
+        if not values or column not in filtered_df.columns:
+            return
+        filtered_df = filtered_df[filtered_df[column].isin(values)]
+
+    _restrict("province_name", selected_provinces)
+    _restrict("service_type", selected_service_types)
+    _restrict("brand", selected_brands)
+    if selected_green and selected_green != "Tümü" and "is_green_station" in filtered_df.columns:
+        filtered_df = filtered_df[filtered_df["is_green_station"] == selected_green]
+
+    # 3. Socket-level filters
     is_type_filter_active = (selected_type != "Tümü")
     is_power_filter_active = (
         "power_kw_normalized" in validated_df.columns
@@ -67,6 +90,70 @@ def filter_dataset(
 
     station_subtext = "Soket Kriterine Uyan İstasyonlar" if is_socket_filter_active else "Kayıtlı Tüm İstasyonlar"
     return filtered_df, is_socket_filter_active, station_subtext
+
+
+def _label_selection(title: str, values: Optional[List[str]], max_named: int = 2) -> Optional[str]:
+    """Renders one multiselect filter as 'Title: A, B' or 'Title: 5 seçim'."""
+    if not values:
+        return None
+    if len(values) <= max_named:
+        return f"{title}: {', '.join(str(v) for v in values)}"
+    return f"{title}: {len(values)} seçim"
+
+
+def describe_active_filters(
+    selected_operators: Optional[List[str]] = None,
+    selected_type: str = "Tümü",
+    power_range: Optional[Tuple[float, float]] = None,
+    min_power: float = 0.0,
+    max_power: float = 0.0,
+    selected_provinces: Optional[List[str]] = None,
+    selected_service_types: Optional[List[str]] = None,
+    selected_green: str = "Tümü",
+    selected_brands: Optional[List[str]] = None,
+) -> List[str]:
+    """
+    Describes the filters that currently narrow the dataset, in display order.
+
+    Returns an empty list when the dashboard is showing the whole registry, so a
+    caller can use emptiness as "no scope notice needed". Each entry is a short
+    Turkish label meant for a one-line banner, not a full sentence.
+
+    A filter counts as active only when it actually removes rows: an empty
+    multiselect, 'Tümü', and a power range still at its full extent are all
+    inactive. The power range is compared against the observed min/max so that a
+    slider the user never touched is never reported as a restriction.
+    """
+    labels: List[str] = []
+
+    operator_label = _label_selection("Operatör", selected_operators)
+    if operator_label:
+        labels.append(operator_label)
+
+    province_label = _label_selection("İl", selected_provinces, max_named=3)
+    if province_label:
+        labels.append(province_label)
+
+    service_label = _label_selection("Hizmet Şekli", selected_service_types)
+    if service_label:
+        labels.append(service_label)
+
+    if selected_green and selected_green != "Tümü":
+        labels.append(f"Yeşil Şarj: {selected_green}")
+
+    brand_label = _label_selection("Marka", selected_brands)
+    if brand_label:
+        labels.append(brand_label)
+
+    if selected_type and selected_type != "Tümü":
+        labels.append(f"Akım Türü: {selected_type}")
+
+    if power_range is not None and max_power > min_power:
+        low, high = float(power_range[0]), float(power_range[1])
+        if low > min_power or high < max_power:
+            labels.append(f"Güç: {low:g}–{high:g} kW*")
+
+    return labels
 
 
 def verify_snapshot_integrity(raw_bytes: bytes, expected_sha256: Optional[str]) -> Tuple[bool, Optional[str]]:
