@@ -41,6 +41,18 @@ def test_exact_translation(english):
     assert i18n.translate("Genel Bakış") == "Overview"
 
 
+def test_registry_and_power_assumption_translations(english):
+    assert i18n.translate("Kayıtta Görülen Operatör Sayısı") == "Operators Observed in the Registry"
+    assert i18n.translate("İlde Kayıtta Görülen Operatör Sayısı") == "Operators Observed in the Province Registry"
+    assert i18n.translate("3 kayıtta görülen operatör") == "3 operators observed in the registry"
+    caption = ("Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. "
+               "kW* şebeke bağlantı kapasitesi değildir.")
+    assert i18n.translate(caption) == (
+        "The source API response does not explicitly state the unit; kW is used as an industry convention. "
+        "kW* is not grid connection capacity."
+    )
+
+
 def test_template_converts_turkish_number_format(english):
     assert i18n.translate("İstasyon başına ort. 2,94 soket") == "Avg. 2.94 sockets per station"
     assert i18n.translate("+16 (+%0,09) son günde") == "+16 (+0.09%) in the last day"

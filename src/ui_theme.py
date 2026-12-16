@@ -332,7 +332,16 @@ div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
     line-height: 1.18;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* Streamlit truncates metric text by default; allow the card to grow instead. */
+div[data-testid="stMetric"] [data-testid="stMarkdownContainer"],
+div[data-testid="stMetric"] [data-testid="stMarkdownContainer"] p {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
 }
 div[data-testid="stMetric"] div[data-testid="stMetricDelta"] {
     font-size: 12px;
@@ -368,12 +377,14 @@ def apply_plotly_theme(fig: Any, height: int = 330) -> Any:
         paper_bgcolor=TOKENS["surface"],
         plot_bgcolor=TOKENS["surface"],
         xaxis=dict(
+            automargin=True,
             gridcolor=TOKENS["border"],
             linecolor=TOKENS["border"],
             zerolinecolor=TOKENS["border"],
             tickfont=dict(size=11.5, color=TOKENS["text_secondary"]),
         ),
         yaxis=dict(
+            automargin=True,
             gridcolor=TOKENS["border"],
             linecolor=TOKENS["border"],
             zerolinecolor=TOKENS["border"],

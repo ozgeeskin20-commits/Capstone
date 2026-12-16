@@ -38,7 +38,7 @@ CHOROPLETH_METRICS: Dict[str, Dict[str, str]] = {
     "AC Soket Sayısı": {"col": "ac_socket_count", "fmt": ",.0f", "unit": "AC soket"},
     "DC Soket Sayısı": {"col": "dc_socket_count", "fmt": ",.0f", "unit": "DC soket"},
     "DC Soket Payı (%)": {"col": "dc_share_pct", "fmt": ".2f", "unit": "%"},
-    "Aktif Operatör Sayısı": {"col": "operator_count", "fmt": ",.0f", "unit": "operatör"},
+    "Kayıtta Görülen Operatör Sayısı": {"col": "operator_count", "fmt": ",.0f", "unit": "operatör"},
     "Toplam Anma Gücü (kW*)": {"col": "total_socket_power_kw", "fmt": ",.1f", "unit": "kW*"},
     "İstasyon Başına Ort. Soket": {"col": "sockets_per_station", "fmt": ".2f", "unit": "soket/ist."},
     "Geçerli Soket Ort. Gücü (kW*)": {"col": "avg_valid_power_kw", "fmt": ".2f", "unit": "kW*"},

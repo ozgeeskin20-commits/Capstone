@@ -403,3 +403,21 @@ Record sessions chronologically. Include scope, changed files, checks and result
 - Fixed a second defect the station-level filters introduced on Genel Bakış: the historical comparison was suppressed only for operator, current-type and power filters, so a province or service-type filter left a filtered present being compared against an unfiltered past, which would have shown an invented decline. The check now covers every filter.
 - Checks: full suite `246 passed, 1 skipped`, including 13 unit tests for the filter description and 16 AppTest cases that run each page filtered and unfiltered. The AppTest cases assert both halves of the contract: the banner appears only when a filter is active, and the reported installed power actually changes under a DC filter, so a page that quietly reverts to the unfiltered frame fails rather than merely losing its warning. Empty-scope guards added where a filter can now empty a page.
 - Open: the method note should state which population each competition figure describes, now that the page can show several. The entry/exit section and the new banner are Turkish-only and need glossary entries. Everything carried from 2026-12-14 remains open: the permanent gaps at 2026-12-07 and 2026-12-09, district, population and vehicle data, the risk register, the absent `.gitattributes`, and `main` not having moved since 2026-10-30.
+
+## 2026-12-16 — Dashboard wording and metric-card review
+
+- Worked in a separate copy of origin/develop at b25f65af4bb8803defbe5da8625d4a565d0e6297 to preserve the older local checkout and its untracked files.
+- Aligned Turkish and English power-unit explanations with the unverified API unit, and renamed snapshot operator counts to describe operators observed in the registry. No calculations or data were changed.
+- Allowed metric labels, values and deltas to wrap after observing truncation at a narrow browser width. The overview was checked at 850 and 1440 pixels; a complete visual review of all pages, tabs, states and languages remains open.
+- Checks: compileall passed; focused i18n/map tests passed; full suite 247 passed, 1 skipped (local raw snapshot absent), with one third-party deprecation warning. All ten pages opened via AppTest in both languages without exceptions. No live EPDK collection, commit, push, merge or deployment was performed.
+
+## 2026-12-16 — Visual follow-up and transfer to local develop workspace
+
+- Checked the first screen of the remaining nine pages in the browser at 1440 and 850 pixels. Corrected clipped chart axes and a clipped legend; checked the corrected competition and power views again. Full visual review of all lower-page content, languages and interactive states remains open.
+- Applied the origin/develop b25f65a content to the clean tracked workspace without moving HEAD, then transferred the reviewed dashboard changes. Existing untracked files were preserved; the nested review copy was not staged.
+- Validation in the main workspace: compileall and git diff --check passed; pytest tests: 248 passed, one third-party deprecation warning. No commit, push, merge or live EPDK request was made. Local HEAD remains one commit behind origin/develop; the upstream commit content is present as uncommitted workspace changes.
+
+## 2026-12-16 — Synchronize local develop after dashboard review
+
+- Backed up and verified the modified and relevant untracked files before synchronizing local develop to origin/develop at b25f65af4bb8803defbe5da8625d4a565d0e6297. Existing untracked work remains untouched; only the six dashboard, translation, test and session-log files remain modified.
+- Checks: compileall and git diff --check passed; the full test suite reported 248 passed and one third-party deprecation warning. No files were staged, committed or pushed.

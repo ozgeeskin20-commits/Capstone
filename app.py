@@ -851,9 +851,9 @@ if active_page == "Genel Bakış":
             )
         with r2[1]:
             st.metric(
-                label="Aktif Operatör Sayısı",
+                label="Kayıtta Görülen Operatör Sayısı",
                 value=_fmt_tr_int(kpis["operator_count"]),
-                delta="Lisanslı şarj ağı işletmecisi",
+                delta="Seçili kapsamda kayıtta görülen işletmeciler",
                 delta_color="off",
                 delta_arrow="off",
                 help="Seçili kapsamda istasyonu bulunan işletmeci sayısı.",
@@ -867,7 +867,7 @@ if active_page == "Genel Bakış":
                 delta=f"Soket başına ort. {avg_p} kW*",
                 delta_color="off",
                 delta_arrow="off",
-                help="Geçerli soket anma güçlerinin toplamıdır; kaynak veride birim kW kabul edilmiştir, şebeke kapasitesi değildir.",
+                help="Geçerli soket anma güçlerinin toplamıdır; şebeke kapasitesi değildir. Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır.",
             )
 
         # 2. Türkiye Haritası (60%) + AC/DC Dağılımı (40%)
@@ -964,7 +964,7 @@ if active_page == "Genel Bakış":
                     apply_plotly_theme(fig_opp, height=340)
                     fig_opp.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=48))
                     st.plotly_chart(fig_opp, width="stretch", theme=None, config=PLOTLY_CONFIG)
-                    st.caption("*kW birimi EPDK kaynağına dayanır ve şebeke bağlantı kapasitesi değildir.")
+                    st.caption("Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. kW* şebeke bağlantı kapasitesi değildir.")
                 else:
                     st.info("Operatör güç verisi bulunamadı.")
 
@@ -1051,7 +1051,7 @@ elif active_page == "Bölgesel Analiz":
                     "İstasyon Sayısı",
                     "DC Soket Payı (%)",
                     "Toplam Anma Gücü (kW*)",
-                    "Aktif Operatör Sayısı",
+                    "Kayıtta Görülen Operatör Sayısı",
                 ],
                 index=0,
                 key="reg_rank_metric",
@@ -1062,7 +1062,7 @@ elif active_page == "Bölgesel Analiz":
         "İstasyon Sayısı": "unique_stations",
         "DC Soket Payı (%)": "dc_share_pct",
         "Toplam Anma Gücü (kW*)": "total_socket_power_kw",
-        "Aktif Operatör Sayısı": "operator_count",
+        "Kayıtta Görülen Operatör Sayısı": "operator_count",
     }
     rank_col = rank_col_map[rank_metric_label]
 
@@ -1102,7 +1102,7 @@ elif active_page == "Bölgesel Analiz":
         delta_arrow="off",
     )
     pr2[1].metric(
-        "İlde Aktif Operatör",
+        "İlde Kayıtta Görülen Operatör Sayısı",
         _fmt_tr_int(prov_row["operator_count"]),
         delta=f"İstasyon başı {_fmt_tr_float(prov_row['sockets_per_station'], 2)} soket",
         delta_color="off",
@@ -1496,11 +1496,12 @@ elif active_page == "Rekabet Analizi":
                 )
                 apply_plotly_theme(fig_pareto, height=360)
                 fig_pareto.update_layout(
-                    xaxis=dict(tickangle=-35, gridcolor=TOKENS["border"]),
+                    xaxis=dict(tickangle=-35, gridcolor=TOKENS["border"], automargin=True),
+                    margin=dict(l=50, r=55, t=8, b=8),
                     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
                 )
-                fig_pareto.update_yaxes(title_text="Pay (%)", secondary_y=False, range=[0, max(25, float(top20["share_pct"].max()) * 1.2)])
-                fig_pareto.update_yaxes(title_text="Kümülatif (%)", secondary_y=True, range=[0, 105])
+                fig_pareto.update_yaxes(title_text="Pay (%)", secondary_y=False, range=[0, max(25, float(top20["share_pct"].max()) * 1.2)], automargin=True)
+                fig_pareto.update_yaxes(title_text="Kümülatif (%)", secondary_y=True, range=[0, 105], automargin=True)
                 st.plotly_chart(fig_pareto, width="stretch", theme=None, config=PLOTLY_CONFIG)
 
     with cm_right:
@@ -1522,7 +1523,8 @@ elif active_page == "Rekabet Analizi":
                 fig_hhi.add_vline(x=1500, line_dash="dash", line_color=TOKENS["text_secondary"])
                 fig_hhi.add_vline(x=2500, line_dash="dot", line_color=TOKENS["warning"])
                 apply_plotly_theme(fig_hhi, height=360)
-                fig_hhi.update_layout(coloraxis_showscale=False)
+                fig_hhi.update_layout(coloraxis_showscale=False, margin=dict(l=60, r=10, t=8, b=8))
+                fig_hhi.update_yaxes(automargin=True)
                 st.plotly_chart(fig_hhi, width="stretch", theme=None, config=PLOTLY_CONFIG)
 
     with st.container(border=True):
@@ -1630,7 +1632,7 @@ elif active_page == "Güç ve Teknoloji":
                     labels={"Alt Tip": "Soket Alt Tipi", "Soket Sayısı": "Soket Sayısı"},
                 )
                 apply_plotly_theme(fig_sub, height=320)
-                fig_sub.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
+                fig_sub.update_layout(legend=dict(title_text="", orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
                 st.plotly_chart(fig_sub, width="stretch", theme=None, config=PLOTLY_CONFIG)
                 st.dataframe(sub_df, width="stretch", hide_index=True)
 
@@ -1705,7 +1707,7 @@ elif active_page == "Güç ve Teknoloji":
 
         st.caption(
             "Varsayım Notu: AC veya çelişkili sınıflı soketler yüksek güç taşısalar dahi DC hızlı şarj sınıfına dahil edilmez. "
-            "Güç birimi kaynak API yanıtında açıkça belirtilmediğinden kW kabul edilmiştir; veriler resmi mevzuat sınıfı iddiası taşımaz."
+            "Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. Veriler resmi mevzuat sınıfı iddiası taşımaz."
         )
 
 
@@ -1836,7 +1838,7 @@ elif active_page == "İstasyon Özellikleri":
             top_e = ed_df.iloc[0]
             ek[1].metric("En Yüksek İstasyon Payı", f"%{_fmt_tr_float(top_e['station_share_pct'], 1)}", delta=_shorten_operator_label(top_e["distribution_company"], 30), delta_color="off", delta_arrow="off")
             ek[2].metric("Lider Bölge Kurulu Anma Gücü", f"{_fmt_tr_float(top_e['total_socket_power_kw'], 1)} kW*", delta=f"{_fmt_tr_int(top_e['unique_sockets'])} soket", delta_color="off", delta_arrow="off")
-            ek[3].metric("Lider Bölge Kapsamı", f"{_fmt_tr_int(top_e['provinces_served'])} il", delta=f"{_fmt_tr_int(top_e['operator_count'])} aktif operatör", delta_color="off", delta_arrow="off")
+            ek[3].metric("Lider Bölge Kapsamı", f"{_fmt_tr_int(top_e['provinces_served'])} il", delta=f"{_fmt_tr_int(top_e['operator_count'])} kayıtta görülen operatör", delta_color="off", delta_arrow="off")
 
         with st.container(border=True):
             st.markdown('<div class="chart-heading">Elektrik Dağıtım Şirketlerine Göre Altyapı (İlk 15)</div>', unsafe_allow_html=True)

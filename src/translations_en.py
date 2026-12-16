@@ -56,7 +56,8 @@ EXACT = {
     "Soketi Bulunan İstasyon": "Stations with Sockets",
     "Benzersiz Soket Sayısı": "Unique Sockets",
     "AC / DC Soket Dağılımı": "AC / DC Socket Split",
-    "Aktif Operatör Sayısı": "Active Operators",
+    "Kayıtta Görülen Operatör Sayısı": "Operators Observed in the Registry",
+    "Seçili kapsamda kayıtta görülen işletmeciler": "Operators observed in the selected scope",
     "Toplam Anma Gücü (kW*)": "Total Rated Power (kW*)",
     "Lisanslı şarj ağı işletmecisi": "Licensed charging network operators",
     "Tekil şarj konnektörü": "Unique charging connectors",
@@ -67,10 +68,10 @@ EXACT = {
     "Kapsamdaki benzersiz şarj soketi sayısı.": "Number of unique charging sockets in scope.",
     "AC ve DC konnektör adetleri ile toplam içindeki DC oranı.": "AC and DC connector counts and the DC share of the total.",
     "Seçili kapsamda istasyonu bulunan işletmeci sayısı.": "Number of operators with stations in the selected scope.",
-    "Geçerli soket anma güçlerinin toplamıdır; kaynak veride birim kW kabul edilmiştir, şebeke kapasitesi değildir.":
-        "Sum of valid socket rated power; the source unit is assumed to be kW. This is not grid capacity.",
-    "*kW birimi EPDK kaynağına dayanır ve şebeke bağlantı kapasitesi değildir.":
-        "*The kW unit is based on the EPDK source and is not grid connection capacity.",
+    "Geçerli soket anma güçlerinin toplamıdır; şebeke kapasitesi değildir. Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır.":
+        "Sum of valid socket rated power; this is not grid capacity. The source API response does not explicitly state the unit; kW is used as an industry convention.",
+    "Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. kW* şebeke bağlantı kapasitesi değildir.":
+        "The source API response does not explicitly state the unit; kW is used as an industry convention. kW* is not grid connection capacity.",
 
     # --- Grafik başlıkları -------------------------------------------------
     "İl Bazlı Soket Dağılımı": "Sockets by Province",
@@ -146,12 +147,12 @@ EXACT = {
         "Share among non-overlapping sockets in the EPDK registry; not commercial usage or revenue share.",
     "Uyarı: Anma gücü toplamları fiili elektrik tüketimi, eşzamanlı şebeke yükü veya mevcut şebeke bağlantı kapasitesi anlamına gelmez.":
         "Warning: Rated power totals do not represent actual electricity consumption, simultaneous grid load or available grid connection capacity.",
-    "Varsayım Notu: AC veya çelişkili sınıflı soketler yüksek güç taşısalar dahi DC hızlı şarj sınıfına dahil edilmez. Güç birimi kaynak API yanıtında açıkça belirtilmediğinden kW kabul edilmiştir; veriler resmi mevzuat sınıfı iddiası taşımaz.":
-        "Assumption: AC or conflicting sockets are not counted as DC fast charging, even at high power. The power unit is not stated explicitly in the source API, so kW is assumed; the data makes no claim to an official regulatory class.",
+    "Varsayım Notu: AC veya çelişkili sınıflı soketler yüksek güç taşısalar dahi DC hızlı şarj sınıfına dahil edilmez. Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. Veriler resmi mevzuat sınıfı iddiası taşımaz.":
+        "Assumption: AC or conflicting sockets are not counted as DC fast charging, even at high power. The source API response does not explicitly state the unit; kW is used as an industry convention. The data makes no claim to an official regulatory class.",
     "Varsayım Notu: AC veya çelişkili sınıflı soketler yüksek güç taşısalar dahi DC hızlı şarj sınıfına dahil edilmez.":
         "Assumption: AC or conflicting sockets are not counted as DC fast charging, even at high power.",
-    "Güç birimi kaynak API yanıtında açıkça belirtilmediğinden kW kabul edilmiştir; veriler resmi mevzuat sınıfı iddiası taşımaz.":
-        "The power unit is not stated explicitly in the source API, so kW is assumed; the data makes no claim to an official regulatory class.",
+    "Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. Veriler resmi mevzuat sınıfı iddiası taşımaz.":
+        "The source API response does not explicitly state the unit; kW is used as an industry convention. The data makes no claim to an official regulatory class.",
     "Yalnızca DC sınıflı ve geçerli güç değerine sahip soketler DC hızlı şarj olarak sayılır.":
         "Only DC sockets with a valid power value count as DC fast charging.",
     "Kaynak EPDK cevabındaki sayısal güç değerleri kW varsayılmıştır; eşzamanlı şebeke bağlantı gücü değildir.":
@@ -182,7 +183,7 @@ EXACT = {
     "Seçili İl Soket Sayısı": "Sockets in Selected Province",
     "AC / DC Soket Yapısı": "AC / DC Socket Mix",
     "Kurulu Anma Gücü (kW*)": "Installed Rated Power (kW*)",
-    "İlde Aktif Operatör": "Active Operators in Province",
+    "İlde Kayıtta Görülen Operatör Sayısı": "Operators Observed in the Province Registry",
     "Türkiye Sıralaması (Soket)": "Türkiye Rank (Sockets)",
 
     # --- Operatör Analizi --------------------------------------------------
@@ -604,7 +605,7 @@ TEMPLATES = {
     "{0} soket": "{0} sockets",
     "+{0} soket": "+{0} sockets",
     "-{0} soket": "-{0} sockets",
-    "{0} aktif operatör": "{0} active operators",
+    "{0} kayıtta görülen operatör": "{0} operators observed in the registry",
     "{0} soket (%{1})": "{0} sockets ({1}%)",
     # Rekabet
     "Payda: {0} · {1} operatör": "Denominator: {0} · {1} operators",
