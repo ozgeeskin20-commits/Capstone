@@ -38,6 +38,7 @@ from src.auto_collector import (
 )
 from src.dashboard_controller import filter_dataset, handle_file_upload
 from src.investment_page import render_investment_page
+from src.ev_transition import DEFAULT_TRANSITION_DURATION_MS, render_ev_tab_transition
 from src.data_loader import generate_synthetic_fixture, load_dataset
 from src.historical_analytics import (
     compute_historical_range_summary,
@@ -2028,3 +2029,6 @@ else:
             },
         )
         st.caption("Kaynak: EPDK · İlçe verisi yetkili ulusal referans olmadan türetilmez.")
+
+# Ana sayfa geçişlerinde elektrikli araç şarj animasyonu (yalnızca görsel geçiş; veri yenilemez)
+render_ev_tab_transition(duration_ms=DEFAULT_TRANSITION_DURATION_MS)
