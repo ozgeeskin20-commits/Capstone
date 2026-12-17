@@ -568,10 +568,16 @@ EXACT = {
         "Targets are positive; x cannot be negative due to the lower bound.",
     "Model seçimi tam dinamik programlamayla yapılır; aynı skorda daha düşük harcama tercih edilir.":
         "Selection uses exact dynamic programming; lower spend breaks ties at equal scores.",
-    # Elektrikli Araç Pazarı (Demo) (Sayfa 11)
-    "Elektrikli Araç Pazarı (Demo)": "EV Market (Demo)",
-    "Ulusal aylık rapor demosu · ODMD otomobil satışları & EPDK şarj altyapısı · Yalnızca yerel inceleme":
-        "National monthly report demo · ODMD car sales & EPDK charging infrastructure · Local review only",
+    # Elektrikli Araç Pazarı (Sayfa 11)
+    "Elektrikli Araç Pazarı": "Electric Vehicle Market",
+    "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır · Otomatik güncelleme henüz etkin değil.":
+        "National monthly ODMD and EPDK report data · Independent of station filters · Automatic updates not yet enabled.",
+    "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır.":
+        "National monthly ODMD and EPDK report data · Independent of station filters.",
+    "- **Güncelleme Durumu:** Bu sayfa depodaki doğrulanmış aylık ODMD/EPDK rapor kayıtlarını gösterir; zamanlanmış otomatik güncelleme henüz etkin değildir.":
+        "- **Update Status:** This page shows verified monthly ODMD/EPDK report records stored in the repository; scheduled automatic updates are not yet enabled.",
+    "- **Güncelleme Durumu:** Zamanlanmış aylık ODMD/EPDK rapor güncellemesi etkindir.":
+        "- **Update Status:** Scheduled monthly ODMD/EPDK report updates are enabled.",
     "Bu sayfa yalnızca ulusal ODMD ve EPDK aylık rapor verilerini gösterir; yan menüdeki istasyon, operatör, il veya güç filtrelerinden bağımsızdır ve bu veriler il/operatör bazında dağıtılmaz.":
         "This page shows national ODMD and EPDK monthly report data only; it is independent of sidebar station, operator, province, or power filters and is not disaggregated by province or operator.",
     "Başlangıç ayı": "Start month",

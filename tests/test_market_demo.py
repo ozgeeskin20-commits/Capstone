@@ -53,12 +53,14 @@ def test_epdk_comparison_keeps_missing_month_as_nan():
 def test_market_demo_page_renders_in_tr_and_en_and_switches_period():
     app_path = str(Path(__file__).resolve().parents[1] / "app.py")
     at = AppTest.from_file(app_path, default_timeout=45)
-    at.session_state["active_nav_page"] = "Elektrikli Araç Pazarı (Demo)"
+    at.session_state["active_nav_page"] = "Elektrikli Araç Pazarı"
     at.run()
     assert not at.exception
     # Rich executive layout: 4 KPI cards, 4 non-overlapping charts, dropdown month filters, collapsed details
     assert len(at.metric) == 4
     assert len(at.get("plotly_chart")) == 4
+    assert any("Elektrikli Araç Pazarı" in m.value and "(Demo)" not in m.value for m in at.markdown)
+    assert any("Otomatik güncelleme henüz etkin değil" in m.value for m in at.markdown)
     assert any("Kaynak tutarlılığı notu" in c.value for c in at.caption)
     assert any("Bu veriler ne söylüyor?" in m.value for m in at.markdown)
     assert any(exp.label == "Veriler ve açıklamalar" for exp in at.expander)
@@ -71,8 +73,10 @@ def test_market_demo_page_renders_in_tr_and_en_and_switches_period():
     # English language check
     at_en = AppTest.from_file(app_path, default_timeout=45)
     at_en.session_state["lang"] = "en"
-    at_en.session_state["active_nav_page"] = "Elektrikli Araç Pazarı (Demo)"
+    at_en.session_state["active_nav_page"] = "Elektrikli Araç Pazarı"
     at_en.run()
     assert not at_en.exception
     assert len(at_en.metric) == 4
     assert len(at_en.get("plotly_chart")) == 4
+    assert any("Electric Vehicle Market" in m.value and "Demo" not in m.value for m in at_en.markdown)
+    assert any("Automatic updates not yet enabled" in m.value for m in at_en.markdown)

@@ -215,7 +215,7 @@ NAV_PAGES = [
     "Tarihsel Analiz",
     "Veri Kalitesi",
     "Yatırım Senaryoları",
-    "Elektrikli Araç Pazarı (Demo)",
+    "Elektrikli Araç Pazarı",
 ]
 
 with st.sidebar:
@@ -460,7 +460,7 @@ PAGE_TITLES = {
     "Tarihsel Analiz": "Tarihsel Analiz ve Gelişim",
     "Veri Kalitesi": "Veri Kalitesi ve İstasyon Kayıtları",
     "Yatırım Senaryoları": "Yatırım Senaryoları",
-    "Elektrikli Araç Pazarı (Demo)": "Elektrikli Araç Pazarı (Demo)",
+    "Elektrikli Araç Pazarı": "Elektrikli Araç Pazarı",
 }
 
 if active_page == "Genel Bakış":
@@ -2130,7 +2130,7 @@ elif active_page == "Tarihsel Analiz":
 elif active_page == "Yatırım Senaryoları":
     render_investment_page(enriched_validated_df, snapshot_meta)
 
-elif active_page == "Elektrikli Araç Pazarı (Demo)":
+elif active_page == "Elektrikli Araç Pazarı":
     render_market_demo_page()
 
 else:

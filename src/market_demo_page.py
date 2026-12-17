@@ -48,13 +48,13 @@ def load_market_demo_data(data_dir: Optional[Path] = None) -> Tuple[pd.DataFrame
 
     odmd_df = pd.DataFrame(odmd_raw)
     if odmd_df.empty or not {"period_end", "period_type", "bev_sales", "total_car_sales"}.issubset(odmd_df.columns):
-        raise ValueError("ODMD demo veri dosyası beklenen sütunları içermiyor.")
+        raise ValueError("ODMD aylık rapor veri dosyası beklenen sütunları içermiyor.")
     odmd_df["month"] = odmd_df["period_end"].astype(str).str.slice(0, 7)
     odmd_df = odmd_df.sort_values(["month", "period_type"]).reset_index(drop=True)
 
     epdk_df = pd.DataFrame(epdk_raw)
     if epdk_df.empty or not {"month", "sockets", "ac", "dc", "power_mw", "energy_mwh", "ev_stock"}.issubset(epdk_df.columns):
-        raise ValueError("EPDK demo veri dosyası beklenen sütunları içermiyor.")
+        raise ValueError("EPDK aylık rapor veri dosyası beklenen sütunları içermiyor.")
     epdk_df = epdk_df.sort_values("month").reset_index(drop=True)
 
     return odmd_df, epdk_df, quality
@@ -173,7 +173,7 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
     try:
         odmd_df, epdk_df, quality = load_market_demo_data(data_dir)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
-        st.error(f"ODMD-EPDK demo verisi yüklenemedi: {exc}")
+        st.error(f"ODMD-EPDK aylık rapor verisi yüklenemedi: {exc}")
         return
 
     available_months = sorted(odmd_df.loc[odmd_df["period_type"] == "monthly", "month"].dropna().unique().tolist())
@@ -197,10 +197,14 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
             index=len(valid_end_months) - 1,
             key="market_demo_end_month",
         )
+        scheduled_enabled = bool(quality.get("scheduled_updates_enabled", False))
+        scope_note = (
+            "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır."
+            if scheduled_enabled
+            else "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır · Otomatik güncelleme henüz etkin değil."
+        )
         f3.markdown(
-            "<div style='padding-top:26px; font-size:12px; color:#64748B;'>"
-            "Ulusal aylık ODMD &amp; EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır."
-            "</div>",
+            f"<div style='padding-top:26px; font-size:12px; color:#64748B;'>{scope_note}</div>",
             unsafe_allow_html=True,
         )
 
@@ -367,21 +371,28 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
     # Tek satırlık kaynak tutarlılığı notu
     diffs = quality.get("cross_check_differences", [])
     if diffs:
+        diff_months_text = ", ".join(str(row[0]) for row in diffs)
         st.caption(
-            f"Kaynak tutarlılığı notu: {len(diffs)} ayda (2025-06, 2025-07, 2026-08, 2026-10) ardışık YTD farkı ile "
+            f"Kaynak tutarlılığı notu: {len(diffs)} ayda ({diff_months_text}) ardışık YTD farkı ile "
             "rapordaki tek aylık satış arasında fark vardır; kaynak sayıları değiştirilmemiştir (ayrıntılar aşağıdadır)."
         )
 
     # 6. Kapalı "Veriler ve açıklamalar" bölümü
     with st.expander("Veriler ve açıklamalar", expanded=False):
+        update_status_line = (
+            "- **Güncelleme Durumu:** Zamanlanmış aylık ODMD/EPDK rapor güncellemesi etkindir.\n"
+            if scheduled_enabled
+            else "- **Güncelleme Durumu:** Bu sayfa depodaki doğrulanmış aylık ODMD/EPDK rapor kayıtlarını gösterir; zamanlanmış otomatik güncelleme henüz etkin değildir.\n"
+        )
         st.markdown(
             "- **Kapsam:** Bu sayfa yalnızca ulusal ODMD ve EPDK aylık rapor verilerini gösterir; yan menüdeki istasyon, operatör, il veya güç filtrelerinden bağımsızdır ve il/operatör bazında dağıtılmaz.\n"
             "- **Gösterge Ayrımı:** ODMD otomobil satışı aylık yeni otomobil satışını, EPDK raporundaki araç stoku (TÜİK) ise toplam kayıtlı elektrikli araç parkını gösterir; aynı gösterge değildir.\n"
-            "- **Birim Ayrımı:** EPDK aylık raporlarındaki kurulu güç (**MW**) ve aylık enerji tüketimi (**MWh**) resmî rapor birimleridir; canlı API'deki doğrulanmamış **kW*** etiketiyle karıştırılmamalıdır."
+            "- **Birim Ayrımı:** EPDK aylık raporlarındaki kurulu güç (**MW**) ve aylık enerji tüketimi (**MWh**) resmî rapor birimleridir; canlı API'deki doğrulanmamış **kW*** etiketiyle karıştırılmamalıdır.\n"
+            + update_status_line
         )
 
         if diffs:
-            st.markdown("**Dönemsel kaynak tutarlılığı farkları (4 ay)**")
+            st.markdown(f"**Dönemsel kaynak tutarlılığı farkları ({len(diffs)} ay)**")
             diff_df = pd.DataFrame(
                 [
                     {
