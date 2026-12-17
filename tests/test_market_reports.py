@@ -188,7 +188,9 @@ def test_consistency_check_detects_new_period_difference():
     assert quality["cross_check_differences"][-1] == ["2026-12", 20150, 20000]
 
 
-def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compat(tmp_path, monkeypatch):
+def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compat(
+    tmp_path, monkeypatch, isolated_station_snapshot
+):
     from streamlit.testing.v1 import AppTest
     from src.market_demo_page import load_market_demo_data
 

@@ -50,7 +50,7 @@ def test_epdk_comparison_keeps_missing_month_as_nan():
     assert pd.isna(comp.loc["2026-11", "ev_stock"])
 
 
-def test_market_demo_page_renders_in_tr_and_en_and_switches_period():
+def test_market_demo_page_renders_in_tr_and_en_and_switches_period(isolated_station_snapshot):
     app_path = str(Path(__file__).resolve().parents[1] / "app.py")
     at = AppTest.from_file(app_path, default_timeout=45)
     at.session_state["active_nav_page"] = "Elektrikli Araç Pazarı"
