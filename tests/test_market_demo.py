@@ -75,7 +75,8 @@ def test_market_demo_page_renders_in_tr_and_en_and_switches_period(isolated_stat
     assert len(at.metric) == 4
     assert len(at.get("plotly_chart")) == 4
     assert any("Elektrikli Araç Pazarı" in m.value and "(Demo)" not in m.value for m in at.markdown)
-    assert any("Otomatik kontrol:" in m.value and "Son doğrulanan veri:" in m.value for m in at.markdown)
+    assert any("Son doğrulanan veri:" in m.value and "Otomatik kontrol:" not in m.value for m in at.markdown)
+    assert any("Zamanlayıcı Durumu:" in m.value for m in at.markdown)
     assert any("Kaynak tutarlılığı notu" in c.value for c in at.caption)
     assert any("Bu veriler ne söylüyor?" in m.value for m in at.markdown)
     assert any(exp.label == "Veriler ve açıklamalar" for exp in at.expander)
@@ -94,4 +95,5 @@ def test_market_demo_page_renders_in_tr_and_en_and_switches_period(isolated_stat
     assert len(at_en.metric) == 4
     assert len(at_en.get("plotly_chart")) == 4
     assert any("Electric Vehicle Market" in m.value and "Demo" not in m.value for m in at_en.markdown)
-    assert any("Scheduled check:" in m.value and "Last verified data:" in m.value for m in at_en.markdown)
+    assert any("Last verified data:" in m.value and "Scheduled check:" not in m.value for m in at_en.markdown)
+    assert any("Scheduler Status:" in m.value for m in at_en.markdown)

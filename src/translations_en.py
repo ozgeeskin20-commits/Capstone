@@ -748,6 +748,10 @@ TEMPLATES = {
     "Altyapı gözlemi: {0}.": "Infrastructure observation: {0}.",
     "{0} TL": "{0} TRY",
     # Elektrikli Araç Pazarı (Sayfa 11)
+    "Ulusal aylık ODMD ve EPDK raporları · Son doğrulanan veri: {0}":
+        "National monthly ODMD and EPDK reports · Last verified data: {0}",
+    "Ulusal aylık ODMD ve EPDK raporları · Son doğrulanan veri: {0} · İnceleme bekleyen rapor: {1}":
+        "National monthly ODMD and EPDK reports · Last verified data: {0} · Pending review reports: {1}",
     "Ulusal aylık ODMD ve EPDK raporları · İstasyon filtrelerinden bağımsızdır · Otomatik kontrol: Etkin · Son doğrulanan veri: {0}":
         "National monthly ODMD and EPDK reports · Independent of station filters · Scheduled check: Enabled · Last verified data: {0}",
     "Ulusal aylık ODMD ve EPDK raporları · İstasyon filtrelerinden bağımsızdır · Otomatik kontrol: Kapalı · Son doğrulanan veri: {0}":

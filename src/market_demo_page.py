@@ -208,16 +208,8 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
                     review_count = max(review_count, len(queued))
             except (OSError, json.JSONDecodeError):
                 pass
-        scheduler_label = (
-            "Otomatik kontrol: Etkin"
-            if scheduled_enabled
-            else "Otomatik kontrol: Kapalı"
-        )
         review_suffix = f" · İnceleme bekleyen rapor: {review_count}" if review_count > 0 else ""
-        scope_note = (
-            f"Ulusal aylık ODMD ve EPDK raporları · İstasyon filtrelerinden bağımsızdır · "
-            f"{scheduler_label} · Son doğrulanan veri: {prepared_date}{review_suffix}"
-        )
+        scope_note = f"Ulusal aylık ODMD ve EPDK raporları · Son doğrulanan veri: {prepared_date}{review_suffix}"
         f3.markdown(
             f"<div style='padding-top:26px; font-size:12px; color:#64748B;'>{scope_note}</div>",
             unsafe_allow_html=True,

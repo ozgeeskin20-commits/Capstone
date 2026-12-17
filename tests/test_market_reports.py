@@ -292,7 +292,8 @@ def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compa
     assert len(at.metric) == 4
     assert len(at.get("plotly_chart")) == 4
     assert any("2026-12" in (m.delta or "") for m in at.metric)
-    assert any("Otomatik kontrol: Etkin" in m.value and "Son doğrulanan veri:" in m.value for m in at.markdown)
+    assert any("Son doğrulanan veri:" in m.value for m in at.markdown)
+    assert any("Zamanlayıcı Durumu:" in m.value and "etkindir" in m.value for m in at.markdown)
 
     # 2. Repeat of same reports -> no-op
     before_bytes = {name: (tmp_path / name).read_bytes() for name in ("odmd.json", "epdk.json", "quality.json")}

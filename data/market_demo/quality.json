@@ -27,6 +27,6 @@
   ],
   "epdk_months": 22,
   "prepared_date": "2026-12-16",
-  "scheduled_updates_enabled": false,
+  "scheduled_updates_enabled": true,
   "dashboard_modified": false
 }
