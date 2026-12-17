@@ -1,0 +1,32 @@
+{
+  "odmd_reports": 23,
+  "observations": 46,
+  "review_count": 0,
+  "cross_checks": 17,
+  "cross_check_differences": [
+    [
+      "2025-06",
+      25864,
+      25646
+    ],
+    [
+      "2025-07",
+      17204,
+      17225
+    ],
+    [
+      "2026-08",
+      11852,
+      11878
+    ],
+    [
+      "2026-10",
+      14813,
+      14380
+    ]
+  ],
+  "epdk_months": 22,
+  "prepared_date": "2026-12-16",
+  "scheduled_updates_enabled": false,
+  "dashboard_modified": false
+}
