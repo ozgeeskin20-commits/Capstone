@@ -38,6 +38,7 @@ from src.auto_collector import (
 )
 from src.dashboard_controller import describe_active_filters, filter_dataset, handle_file_upload
 from src.investment_page import render_investment_page
+from src.market_demo_page import render_market_demo_page
 from src.lifecycle_page import render_lifecycle_section
 from src.ev_transition import DEFAULT_TRANSITION_DURATION_MS, render_ev_tab_transition
 from src.data_loader import generate_synthetic_fixture, load_dataset
@@ -214,6 +215,7 @@ NAV_PAGES = [
     "Tarihsel Analiz",
     "Veri Kalitesi",
     "Yatırım Senaryoları",
+    "Elektrikli Araç Pazarı",
 ]
 
 with st.sidebar:
@@ -458,6 +460,7 @@ PAGE_TITLES = {
     "Tarihsel Analiz": "Tarihsel Analiz ve Gelişim",
     "Veri Kalitesi": "Veri Kalitesi ve İstasyon Kayıtları",
     "Yatırım Senaryoları": "Yatırım Senaryoları",
+    "Elektrikli Araç Pazarı": "Elektrikli Araç Pazarı",
 }
 
 if active_page == "Genel Bakış":
@@ -2126,6 +2129,9 @@ elif active_page == "Tarihsel Analiz":
 # ==============================================================================
 elif active_page == "Yatırım Senaryoları":
     render_investment_page(enriched_validated_df, snapshot_meta)
+
+elif active_page == "Elektrikli Araç Pazarı":
+    render_market_demo_page()
 
 else:
     q_cols = st.columns(4, gap="medium")

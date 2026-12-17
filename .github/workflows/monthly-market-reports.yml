@@ -1,0 +1,61 @@
+name: Monthly ODMD & EPDK market reports
+
+# Daily check for newly published ODMD and EPDK monthly reports.
+# Strictly separated from the daily live charging-station archive workflow.
+#
+# DISABLED BY DEFAULT:
+# Set repository variable MARKET_REPORTS_ENABLED=true on the default branch
+# only after human review and approval.
+
+on:
+  schedule:
+    # 07:15 UTC = 10:15 Europe/Istanbul (daily check; commits only if new verified data exists)
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-market-reports
+  cancel-in-progress: false
+
+jobs:
+  update-market-reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Scheduler and manual dispatch remain disabled until explicitly enabled via repo variable
+    if: vars.MARKET_REPORTS_ENABLED == 'true'
+
+    steps:
+      - name: Check out develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pymupdf
+
+      - name: Check and update ODMD & EPDK monthly reports
+        run: python -m src.market_reports.updater --source all
+
+      - name: Commit verified updates only when data changed
+        run: |
+          git config user.name "market-reports-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market_demo/odmd.json data/market_demo/epdk.json data/market_demo/quality.json
+          if git diff --staged --quiet; then
+            echo "No new verified ODMD/EPDK monthly reports; skipping commit."
+            exit 0
+          fi
+          git commit -m "data: update monthly ODMD/EPDK market reports ($(TZ=Europe/Istanbul date +%Y-%m-%d))"
+          git pull --rebase origin develop
+          git push origin develop

@@ -568,6 +568,86 @@ EXACT = {
         "Targets are positive; x cannot be negative due to the lower bound.",
     "Model seçimi tam dinamik programlamayla yapılır; aynı skorda daha düşük harcama tercih edilir.":
         "Selection uses exact dynamic programming; lower spend breaks ties at equal scores.",
+    # Elektrikli Araç Pazarı (Sayfa 11)
+    "Elektrikli Araç Pazarı": "Electric Vehicle Market",
+    "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır · Otomatik güncelleme henüz etkin değil.":
+        "National monthly ODMD and EPDK report data · Independent of station filters · Automatic updates not yet enabled.",
+    "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır.":
+        "National monthly ODMD and EPDK report data · Independent of station filters.",
+    "- **Güncelleme Durumu:** Bu sayfa depodaki doğrulanmış aylık ODMD/EPDK rapor kayıtlarını gösterir; zamanlanmış otomatik güncelleme henüz etkin değildir.":
+        "- **Update Status:** This page shows verified monthly ODMD/EPDK report records stored in the repository; scheduled automatic updates are not yet enabled.",
+    "- **Güncelleme Durumu:** Zamanlanmış aylık ODMD/EPDK rapor güncellemesi etkindir.":
+        "- **Update Status:** Scheduled monthly ODMD/EPDK report updates are enabled.",
+    "Bu sayfa yalnızca ulusal ODMD ve EPDK aylık rapor verilerini gösterir; yan menüdeki istasyon, operatör, il veya güç filtrelerinden bağımsızdır ve bu veriler il/operatör bazında dağıtılmaz.":
+        "This page shows national ODMD and EPDK monthly report data only; it is independent of sidebar station, operator, province, or power filters and is not disaggregated by province or operator.",
+    "Başlangıç ayı": "Start month",
+    "Bitiş ayı": "End month",
+    "Satış dönemi görünümü": "Sales period view",
+    "Tek aylık": "Single month",
+    "Yılbaşından itibaren toplam (YTD)": "Year-to-date cumulative (YTD)",
+    "Başlangıç ayı bitiş ayından sonra olamaz. Lütfen geçerli bir tarih aralığı seçin.":
+        "Start month cannot be after end month. Please select a valid date range.",
+    "Önceki Yıl Aynı Aya Göre": "vs. Same Month Prior Year",
+    "Önceki Yıl Aynı YTD Döneme Göre": "vs. Same YTD Prior Year",
+    "Birikimli toplam (aylar toplanmaz)": "Cumulative total (months are not summed)",
+    "Aylık Saf Elektrikli Otomobil Satışı (BEV)": "Monthly Battery Electric Car Sales (BEV)",
+    "Yılbaşından İtibaren (YTD) Saf Elektrikli Otomobil Satışı": "Year-to-Date (YTD) Battery Electric Car Sales",
+    "Güncel dönem saf elektrikli (BEV) otomobil satışı ve önceki yıl aynı dönem karşılaştırması.":
+        "Current-period battery electric (BEV) car sales vs. same period in prior year.",
+    "Saf Elektrikli (BEV)": "Battery Electric (BEV)",
+    "Önceki Yıl Aynı Dönem": "Prior Year Same Period",
+    "Otomobil Adedi": "Car Units",
+    "Aylık Saf Elektrikli Otomobil Satış Payı (%)": "Monthly BEV Sales Share (%)",
+    "YTD Saf Elektrikli Otomobil Satış Payı (%)": "YTD BEV Sales Share (%)",
+    "Toplam otomobil pazarı içindeki saf elektrikli (BEV) satış payı.":
+        "Battery electric (BEV) share of total passenger-car sales.",
+    "Raporlanan BEV Payı (%)": "Reported BEV Share (%)",
+    "Pay (%)": "Share (%)",
+    "Ortak Aylarda EPDK Şarj Altyapısı ve Tüketim Karşılaştırması":
+        "EPDK Charging Infrastructure & Consumption Comparison (Common Months)",
+    "Bu bölüm yalnızca tek aylık ODMD otomobil satışlarını EPDK aylık rapor verileriyle yan yana gösterir. ODMD otomobil satışı (aylık yeni satış) ile EPDK raporundaki araç stoku (TÜİK kaynaklı toplam kayıtlı EV parkı) ayrı göstergelerdir. Raporlardaki MW (kurulu güç) ve MWh (aylık tüketim) resmî rapor birimleridir; canlı API'deki doğrulanmamış kW* etiketiyle karıştırılmamalıdır.":
+        "This section aligns single-month ODMD car sales with EPDK monthly report metrics. ODMD car sales (monthly new registrations) and EPDK vehicle stock (TUIK total registered EV fleet) are separate indicators. Report units MW (installed power) and MWh (monthly consumption) are official report units and must not be confused with the unverified kW* API label.",
+    "EPDK Soket Sayısı (AC/DC) ve Aylık ODMD Satışı": "EPDK Socket Count (AC/DC) & Monthly ODMD Sales",
+    "EPDK ticari şarj soketi sayısı (AC/DC) ile aylık ODMD BEV satışı ayrı eksenlerde karşılaştırılır.":
+        "EPDK commercial charging sockets (AC/DC) and monthly ODMD BEV sales on separate axes.",
+    "EPDK AC Soket": "EPDK AC Sockets",
+    "EPDK DC Soket": "EPDK DC Sockets",
+    "ODMD Aylık BEV Satışı": "ODMD Monthly BEV Sales",
+    "EPDK Soket Sayısı": "EPDK Socket Count",
+    "EPDK Aylık Enerji Tüketimi (MWh) ve Kurulu Güç (MW)": "EPDK Monthly Energy Consumption (MWh) & Installed Power (MW)",
+    "EPDK aylık raporlarından çıkarılan resmî MWh tüketim ve MW kurulu güç serileri.":
+        "Official MWh consumption and MW installed power series extracted from EPDK monthly reports.",
+    "Tüketim (MWh)": "Consumption (MWh)",
+    "Kurulu Güç (MW)": "Installed Power (MW)",
+    "Enerji Tüketimi (MWh)": "Energy Consumption (MWh)",
+    "Dönemsel tutarlılık farkları tablosu (4 ay)": "Period consistency differences table (4 months)",
+    "Ardışık YTD Farkı": "Consecutive YTD Difference",
+    "Rapordaki Aylık BEV Satışı": "Reported Monthly BEV Sales",
+    "Fark (YTD - Aylık)": "Difference (YTD - Monthly)",
+    "Veri Tablosu ve Resmî Kaynak Bağlantıları": "Data Table & Official Source Links",
+    "ODMD BEV Satış": "ODMD BEV Sales",
+    "ODMD Toplam Otomobil": "ODMD Total Cars",
+    "BEV Payı (%)": "BEV Share (%)",
+    "Yıllık Değişim (%)": "YoY Change (%)",
+    "EPDK Toplam Soket": "EPDK Total Sockets",
+    "EPDK Kurulu Güç (MW)": "EPDK Installed Power (MW)",
+    "EPDK Tüketim (MWh)": "EPDK Consumption (MWh)",
+    "EPDK/TÜİK EV Stoku": "EPDK/TUIK EV Stock",
+    "ODMD Raporu": "ODMD Report",
+    "EPDK Raporu": "EPDK Report",
+    "Seçili veriyi CSV indir": "Download selected data as CSV",
+    "Tarih aralığı": "Date range",
+    "Saf Elektrikli Otomobil Satışı": "Battery Electric Car Sales",
+    "Elektrikli Otomobil Satış Payı": "EV Sales Share",
+    "Geçen Yılın Aynı Ayına Göre": "vs. Same Month Last Year",
+    "Aylık Saf Elektrikli Otomobil Satışları": "Monthly Battery Electric Car Sales",
+    "Toplam Ticari Şarj Soketi Sayısı": "Total Commercial Charging Sockets",
+    "Otomobil Satışı (adet)": "Car Sales (units)",
+    "Ticari Soket Sayısı (adet)": "Commercial Sockets (units)",
+    "Bu veriler ne söylüyor?": "What do these data show?",
+    "Veriler ve açıklamalar": "Data and methodology notes",
+    "Dönemsel kaynak tutarlılığı farkları (4 ay)": "Period source consistency differences (4 months)",
+    "Seçili aralık veri tablosu ve resmî PDF kaynakları": "Selected range data table and official PDF sources",
 }
 
 TEMPLATES = {
