@@ -15,15 +15,28 @@ from src.market_demo_page import (
 
 def test_load_market_demo_data_and_quality_differences():
     odmd_df, epdk_df, quality = load_market_demo_data()
-    assert len(odmd_df[odmd_df["period_type"] == "monthly"]) == 23
-    assert len(odmd_df[odmd_df["period_type"] == "ytd"]) == 23
-    assert len(epdk_df) == 22
+    monthly_df = odmd_df[odmd_df["period_type"] == "monthly"]
+    ytd_df = odmd_df[odmd_df["period_type"] == "ytd"]
+    # Future-proof: allow new verified months to append without breaking, while keeping strict invariants
+    assert len(monthly_df) >= 23
+    assert len(monthly_df) == len(ytd_df)
+    assert len(monthly_df) == quality["odmd_reports"]
+    assert len(odmd_df) == quality["observations"]
+    assert len(epdk_df) >= 22
+    assert len(epdk_df) == quality["epdk_months"]
+    assert (epdk_df["ac"].astype(int) + epdk_df["dc"].astype(int) == epdk_df["sockets"].astype(int)).all()
+    assert (epdk_df["power_mw"] > 0).all()
+    assert (epdk_df["ev_stock"] > 0).all()
+
     diffs = quality["cross_check_differences"]
-    assert len(diffs) == 4
-    assert [row[0] for row in diffs] == ["2025-06", "2025-07", "2026-08", "2026-10"]
-    # Source numbers remain unaltered
-    assert diffs[0] == ["2025-06", 25864, 25646]
-    assert diffs[3] == ["2026-10", 14813, 14380]
+    # All four documented historical source consistency differences remain unaltered
+    for expected in (
+        ["2025-06", 25864, 25646],
+        ["2025-07", 17204, 17225],
+        ["2026-08", 11852, 11878],
+        ["2026-10", 14813, 14380],
+    ):
+        assert expected in diffs
 
 
 def test_monthly_and_ytd_are_strictly_separated():
@@ -40,10 +53,12 @@ def test_monthly_and_ytd_are_strictly_separated():
 
 def test_epdk_comparison_keeps_missing_month_as_nan():
     odmd_df, epdk_df, _ = load_market_demo_data()
-    comp = build_epdk_comparison(odmd_df, epdk_df, "2026-10", "2026-11").set_index("month")
+    # Explicitly drop 2026-11 from epdk_df so this invariant stays deterministic even after 2026-11 EPDK is published
+    epdk_without_nov = epdk_df[epdk_df["month"] != "2026-11"].copy()
+    comp = build_epdk_comparison(odmd_df, epdk_without_nov, "2026-10", "2026-11").set_index("month")
     assert pd.notna(comp.loc["2026-10", "sockets"])
     assert pd.notna(comp.loc["2026-10", "energy_mwh"])
-    # November 2026 has no EPDK monthly report: must stay NaN (never zero or carried forward)
+    # Missing EPDK month must stay NaN (never zero-filled or carried forward)
     assert pd.isna(comp.loc["2026-11", "sockets"])
     assert pd.isna(comp.loc["2026-11", "power_mw"])
     assert pd.isna(comp.loc["2026-11", "energy_mwh"])
@@ -60,7 +75,7 @@ def test_market_demo_page_renders_in_tr_and_en_and_switches_period(isolated_stat
     assert len(at.metric) == 4
     assert len(at.get("plotly_chart")) == 4
     assert any("Elektrikli Araç Pazarı" in m.value and "(Demo)" not in m.value for m in at.markdown)
-    assert any("Otomatik güncelleme henüz etkin değil" in m.value for m in at.markdown)
+    assert any("Otomatik kontrol:" in m.value and "Son doğrulanan veri:" in m.value for m in at.markdown)
     assert any("Kaynak tutarlılığı notu" in c.value for c in at.caption)
     assert any("Bu veriler ne söylüyor?" in m.value for m in at.markdown)
     assert any(exp.label == "Veriler ve açıklamalar" for exp in at.expander)
@@ -79,4 +94,4 @@ def test_market_demo_page_renders_in_tr_and_en_and_switches_period(isolated_stat
     assert len(at_en.metric) == 4
     assert len(at_en.get("plotly_chart")) == 4
     assert any("Electric Vehicle Market" in m.value and "Demo" not in m.value for m in at_en.markdown)
-    assert any("Automatic updates not yet enabled" in m.value for m in at_en.markdown)
+    assert any("Scheduled check:" in m.value and "Last verified data:" in m.value for m in at_en.markdown)

@@ -37,6 +37,8 @@ def compute_quality_report(
     epdk_records: List[Dict[str, Any]],
     review_items: List[Dict[str, Any]],
     prepared_date: Optional[str] = None,
+    scheduled_updates_enabled: bool = False,
+    last_update_status: str = "no_new_data",
 ) -> Dict[str, Any]:
     """Recomputes ODMD YTD-vs-monthly cross-checks while preserving source numbers unmodified."""
     monthly_by_ym = {
@@ -70,9 +72,25 @@ def compute_quality_report(
         "cross_check_differences": differences,
         "epdk_months": len(epdk_records),
         "prepared_date": prepared_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "scheduled_updates_enabled": False,
+        "scheduled_updates_enabled": bool(scheduled_updates_enabled),
+        "last_update_status": last_update_status,
         "dashboard_modified": False,
     }
+
+
+def write_review_queue(data_dir: Path, review_items: List[Dict[str, Any]]) -> Path:
+    """Atomically writes `review_queue.json` without touching verified dataset files."""
+    data_dir = Path(data_dir)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    target = data_dir / "review_queue.json"
+    content = (json.dumps(review_items, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    with tempfile.TemporaryDirectory(prefix="market-review-stage-", dir=data_dir) as stage_dir:
+        tmp = Path(stage_dir) / "review_queue.json"
+        tmp.write_bytes(content)
+        if tmp.read_bytes() != content:
+            raise ValueError("İnceleme kuyruğu geçici dosya doğrulaması başarısız.")
+        os.replace(tmp, target)
+    return target
 
 
 def write_market_demo_bundle(
@@ -126,12 +144,20 @@ def run_update(
     source: str = "all",
     dry_run: bool = False,
     no_network: bool = False,
+    scheduled_updates_enabled: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Runs one controlled update cycle for ODMD and/or EPDK monthly reports."""
     data_dir = Path(data_dir)
     existing_odmd = json.loads((data_dir / "odmd.json").read_text(encoding="utf-8"))
     existing_epdk = json.loads((data_dir / "epdk.json").read_text(encoding="utf-8"))
     existing_quality = json.loads((data_dir / "quality.json").read_text(encoding="utf-8"))
+
+    if scheduled_updates_enabled is not None:
+        resolved_scheduled = bool(scheduled_updates_enabled)
+    elif "MARKET_REPORTS_ENABLED" in os.environ:
+        resolved_scheduled = os.environ["MARKET_REPORTS_ENABLED"].strip().lower() == "true"
+    else:
+        resolved_scheduled = bool(existing_quality.get("scheduled_updates_enabled", False))
 
     incoming_odmd: List[Dict[str, Any]] = []
     incoming_epdk: List[Dict[str, Any]] = []
@@ -175,22 +201,43 @@ def run_update(
     review_items.extend(odmd_reviews)
     review_items.extend(epdk_reviews)
 
+    changed = (odmd_added > 0) or (epdk_added > 0)
+    if changed and review_items:
+        last_update_status = "updated_with_reviews"
+    elif changed:
+        last_update_status = "updated"
+    elif review_items:
+        last_update_status = "review_required"
+    else:
+        last_update_status = "no_new_data"
+
     quality = compute_quality_report(
         merged_odmd,
         merged_epdk,
         review_items,
-        prepared_date=existing_quality.get("prepared_date") if (odmd_added == 0 and epdk_added == 0) else None,
+        prepared_date=existing_quality.get("prepared_date") if not changed else None,
+        scheduled_updates_enabled=resolved_scheduled,
+        last_update_status=last_update_status,
     )
 
-    changed = (odmd_added > 0) or (epdk_added > 0)
+    review_written = False
     if changed and not dry_run:
         write_market_demo_bundle(data_dir, merged_odmd, merged_epdk, quality, review_items)
+        review_written = bool(review_items)
+    elif review_items and not dry_run:
+        # Preserve review candidates even when no new verified dataset rows were added;
+        # verified odmd.json, epdk.json, and quality.json stay untouched.
+        write_review_queue(data_dir, review_items)
+        review_written = True
 
     return {
         "updated": changed and not dry_run,
         "odmd_added": odmd_added,
         "epdk_added": epdk_added,
         "review_count": len(review_items),
+        "review_written": review_written,
+        "scheduled_updates_enabled": resolved_scheduled,
+        "last_update_status": last_update_status,
         "cross_checks": quality["cross_checks"],
         "cross_check_differences": quality["cross_check_differences"],
         "dry_run": dry_run,

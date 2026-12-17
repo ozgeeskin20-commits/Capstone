@@ -128,12 +128,20 @@ def test_updater_no_network_preserves_four_consistency_differences(tmp_path):
         shutil.copy2(src_dir / name, tmp_path / name)
 
     before_odmd = (tmp_path / "odmd.json").read_bytes()
+    existing_quality = json.loads((tmp_path / "quality.json").read_text(encoding="utf-8"))
     result = run_update(data_dir=tmp_path, source="all", dry_run=False, no_network=True)
     assert result["updated"] is False
     assert result["odmd_added"] == 0
     assert result["epdk_added"] == 0
-    assert result["cross_checks"] == 17
-    assert [row[0] for row in result["cross_check_differences"]] == ["2025-06", "2025-07", "2026-08", "2026-10"]
+    assert result["cross_checks"] >= 17
+    assert result["cross_checks"] == existing_quality["cross_checks"]
+    for expected in (
+        ["2025-06", 25864, 25646],
+        ["2025-07", 17204, 17225],
+        ["2026-08", 11852, 11878],
+        ["2026-10", 14813, 14380],
+    ):
+        assert expected in result["cross_check_differences"]
     assert (tmp_path / "odmd.json").read_bytes() == before_odmd
 
 
@@ -163,8 +171,8 @@ def test_atomic_bundle_write_and_rollback(tmp_path, monkeypatch):
 
 def test_consistency_check_detects_new_period_difference():
     src_dir = Path(__file__).resolve().parents[1] / "data" / "market_demo"
-    odmd = json.loads((src_dir / "odmd.json").read_text(encoding="utf-8"))
-    epdk = json.loads((src_dir / "epdk.json").read_text(encoding="utf-8"))
+    odmd = [r for r in json.loads((src_dir / "odmd.json").read_text(encoding="utf-8")) if r["period_end"] <= "2026-11-30"]
+    epdk = [r for r in json.loads((src_dir / "epdk.json").read_text(encoding="utf-8")) if r["month"] <= "2026-10"]
     nov_ytd = next(r for r in odmd if r["period_end"].startswith("2026-11") and r["period_type"] == "ytd")
     odmd.extend([
         {
@@ -195,11 +203,13 @@ def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compa
     from src.market_demo_page import load_market_demo_data
 
     src_dir = Path(__file__).resolve().parents[1] / "data" / "market_demo"
-    for name in ("odmd.json", "epdk.json", "quality.json"):
-        shutil.copy2(src_dir / name, tmp_path / name)
+    # Slice to deterministic baseline (<= 2026-11 ODMD, <= 2026-10 EPDK) so future months never break this test
+    existing_odmd = [r for r in json.loads((src_dir / "odmd.json").read_text(encoding="utf-8")) if r["period_end"] <= "2026-11-30"]
+    existing_epdk = [r for r in json.loads((src_dir / "epdk.json").read_text(encoding="utf-8")) if r["month"] <= "2026-10"]
+    (tmp_path / "odmd.json").write_text(json.dumps(existing_odmd, ensure_ascii=False, indent=2), encoding="utf-8")
+    (tmp_path / "epdk.json").write_text(json.dumps(existing_epdk, ensure_ascii=False, indent=2), encoding="utf-8")
+    shutil.copy2(src_dir / "quality.json", tmp_path / "quality.json")
 
-    existing_odmd = json.loads((tmp_path / "odmd.json").read_text(encoding="utf-8"))
-    existing_epdk = json.loads((tmp_path / "epdk.json").read_text(encoding="utf-8"))
     nov_m = next(r for r in existing_odmd if r["period_end"].startswith("2026-11") and r["period_type"] == "monthly")
     nov_y = next(r for r in existing_odmd if r["period_end"].startswith("2026-11") and r["period_type"] == "ytd")
     oct_e = next(r for r in existing_epdk if r["month"] == "2026-10")
@@ -255,17 +265,22 @@ def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compa
     monkeypatch.setattr("src.market_reports.updater.download_epdk_pdf", lambda url: (b"%PDF-1.4", "new-epdk-sha"))
     monkeypatch.setattr("src.market_reports.updater.extract_epdk_observations", lambda b, p, u: new_epdk_obs)
 
-    # 1. New valid data -> added cleanly
+    # 1. New valid data with scheduler enabled -> added cleanly and scheduled_updates_enabled=True recorded
+    monkeypatch.setenv("MARKET_REPORTS_ENABLED", "true")
     res_new = run_update(data_dir=tmp_path, source="all", dry_run=False, no_network=False)
     assert res_new["updated"] is True
     assert res_new["odmd_added"] == 2
     assert res_new["epdk_added"] == 1
     assert res_new["review_count"] == 0
+    assert res_new["scheduled_updates_enabled"] is True
+    assert res_new["last_update_status"] == "updated"
 
     # Verify candidate JSONs load cleanly in dashboard loader and AppTest
     odmd_df, epdk_df, quality = load_market_demo_data(tmp_path)
     assert "2026-12" in set(odmd_df["month"])
     assert "2026-11" in set(epdk_df["month"])
+    assert quality["scheduled_updates_enabled"] is True
+    assert quality["last_update_status"] == "updated"
     assert len(quality["cross_check_differences"]) == 4
 
     monkeypatch.setattr("src.market_demo_page.MARKET_DEMO_DIR", tmp_path)
@@ -277,16 +292,18 @@ def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compa
     assert len(at.metric) == 4
     assert len(at.get("plotly_chart")) == 4
     assert any("2026-12" in (m.delta or "") for m in at.metric)
+    assert any("Otomatik kontrol: Etkin" in m.value and "Son doğrulanan veri:" in m.value for m in at.markdown)
 
     # 2. Repeat of same reports -> no-op
     before_bytes = {name: (tmp_path / name).read_bytes() for name in ("odmd.json", "epdk.json", "quality.json")}
     res_repeat = run_update(data_dir=tmp_path, source="all", dry_run=False, no_network=False)
     assert res_repeat["updated"] is False
     assert res_repeat["odmd_added"] == 0 and res_repeat["epdk_added"] == 0
+    assert res_repeat["review_written"] is False
     for name, content in before_bytes.items():
         assert (tmp_path / name).read_bytes() == content
 
-    # 3. Download failure on a new month -> quarantined, verified data untouched
+    # 3. Download failure on a new month -> review_queue.json persisted, verified data untouched
     monkeypatch.setattr(
         "src.market_reports.updater.discover_epdk_reports",
         lambda: [{"period": "2026-12", "title": "Aralık 2026", "source_url": "https://www.epdk.gov.tr/dec"}],
@@ -298,8 +315,20 @@ def test_updater_lifecycle_new_repeat_altered_download_error_and_dashboard_compa
     res_err = run_update(data_dir=tmp_path, source="epdk", dry_run=False, no_network=False)
     assert res_err["updated"] is False
     assert res_err["review_count"] == 1
+    assert res_err["review_written"] is True
+    assert res_err["last_update_status"] == "review_required"
+    assert (tmp_path / "review_queue.json").exists()
+    queued = json.loads((tmp_path / "review_queue.json").read_text(encoding="utf-8"))
+    assert len(queued) == 1 and queued[0]["period"] == "2026-12"
     for name, content in before_bytes.items():
         assert (tmp_path / name).read_bytes() == content
+
+    # Dashboard surfaces the pending review count while keeping scheduler status separate
+    at_review = AppTest.from_file(app_path, default_timeout=45)
+    at_review.session_state["active_nav_page"] = "Elektrikli Araç Pazarı"
+    at_review.run()
+    assert not at_review.exception
+    assert any("İnceleme bekleyen rapor: 1" in m.value for m in at_review.markdown)
 
 
 def test_atomic_bundle_rollback_on_third_file_failure(tmp_path, monkeypatch):

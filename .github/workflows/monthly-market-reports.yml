@@ -45,17 +45,36 @@ jobs:
           pip install pymupdf
 
       - name: Check and update ODMD & EPDK monthly reports
+        env:
+          MARKET_REPORTS_ENABLED: ${{ vars.MARKET_REPORTS_ENABLED }}
         run: python -m src.market_reports.updater --source all
 
-      - name: Commit verified updates only when data changed
+      - name: Upload review queue artifact when review items exist
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-reports-review-queue
+          path: data/market_demo/review_queue.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Commit verified updates or review queue only when changed
         run: |
           git config user.name "market-reports-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/market_demo/odmd.json data/market_demo/epdk.json data/market_demo/quality.json
+          if [ -f data/market_demo/review_queue.json ]; then
+            git add data/market_demo/review_queue.json
+          fi
           if git diff --staged --quiet; then
-            echo "No new verified ODMD/EPDK monthly reports; skipping commit."
+            echo "No new verified ODMD/EPDK monthly reports or review items; skipping commit."
             exit 0
           fi
-          git commit -m "data: update monthly ODMD/EPDK market reports ($(TZ=Europe/Istanbul date +%Y-%m-%d))"
+          if git diff --staged --name-only | grep -qE '^data/market_demo/(odmd|epdk)\.json$'; then
+            msg="data: update monthly ODMD/EPDK market reports ($(TZ=Europe/Istanbul date +%Y-%m-%d))"
+          else
+            msg="data: record ODMD/EPDK monthly report review queue ($(TZ=Europe/Istanbul date +%Y-%m-%d))"
+          fi
+          git commit -m "$msg"
           git pull --rebase origin develop
           git push origin develop

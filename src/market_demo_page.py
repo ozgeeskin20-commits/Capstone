@@ -198,10 +198,25 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
             key="market_demo_end_month",
         )
         scheduled_enabled = bool(quality.get("scheduled_updates_enabled", False))
-        scope_note = (
-            "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır."
+        prepared_date = str(quality.get("prepared_date") or "-")
+        review_count = int(quality.get("review_count") or 0)
+        review_queue_path = (Path(data_dir) if data_dir is not None else MARKET_DEMO_DIR) / "review_queue.json"
+        if review_queue_path.exists():
+            try:
+                queued = json.loads(review_queue_path.read_text(encoding="utf-8"))
+                if isinstance(queued, list):
+                    review_count = max(review_count, len(queued))
+            except (OSError, json.JSONDecodeError):
+                pass
+        scheduler_label = (
+            "Otomatik kontrol: Etkin"
             if scheduled_enabled
-            else "Ulusal aylık ODMD ve EPDK rapor verileri · İstasyon filtrelerinden bağımsızdır · Otomatik güncelleme henüz etkin değil."
+            else "Otomatik kontrol: Kapalı"
+        )
+        review_suffix = f" · İnceleme bekleyen rapor: {review_count}" if review_count > 0 else ""
+        scope_note = (
+            f"Ulusal aylık ODMD ve EPDK raporları · İstasyon filtrelerinden bağımsızdır · "
+            f"{scheduler_label} · Son doğrulanan veri: {prepared_date}{review_suffix}"
         )
         f3.markdown(
             f"<div style='padding-top:26px; font-size:12px; color:#64748B;'>{scope_note}</div>",
@@ -379,16 +394,25 @@ def render_market_demo_page(data_dir: Optional[Path] = None) -> None:
 
     # 6. Kapalı "Veriler ve açıklamalar" bölümü
     with st.expander("Veriler ve açıklamalar", expanded=False):
-        update_status_line = (
-            "- **Güncelleme Durumu:** Zamanlanmış aylık ODMD/EPDK rapor güncellemesi etkindir.\n"
+        scheduler_status_line = (
+            "- **Zamanlayıcı Durumu:** Aylık ODMD/EPDK rapor kontrol otomasyonu kayıtlı durumda etkindir; zamanlayıcının açık olması son kontrolün yeni veri eklediği veya hatasız tamamlandığı anlamına gelmez.\n"
             if scheduled_enabled
-            else "- **Güncelleme Durumu:** Bu sayfa depodaki doğrulanmış aylık ODMD/EPDK rapor kayıtlarını gösterir; zamanlanmış otomatik güncelleme henüz etkin değildir.\n"
+            else "- **Zamanlayıcı Durumu:** Aylık ODMD/EPDK rapor kontrol otomasyonu kayıtlı durumda kapalıdır.\n"
+        )
+        last_update_line = (
+            f"- **Son Doğrulanan Güncelleme:** Depodaki doğrulanmış aylık veri paketi tarihi **{prepared_date}**."
+            + (
+                f" İnceleme kuyruğunda **{review_count}** rapor kaydı bulunmaktadır; eski doğrulanmış veriler korunmaktadır.\n"
+                if review_count > 0
+                else " Yeni rapor doğrulandıkça yalnızca ilgili aylık kayıtlar güncellenir.\n"
+            )
         )
         st.markdown(
             "- **Kapsam:** Bu sayfa yalnızca ulusal ODMD ve EPDK aylık rapor verilerini gösterir; yan menüdeki istasyon, operatör, il veya güç filtrelerinden bağımsızdır ve il/operatör bazında dağıtılmaz.\n"
             "- **Gösterge Ayrımı:** ODMD otomobil satışı aylık yeni otomobil satışını, EPDK raporundaki araç stoku (TÜİK) ise toplam kayıtlı elektrikli araç parkını gösterir; aynı gösterge değildir.\n"
             "- **Birim Ayrımı:** EPDK aylık raporlarındaki kurulu güç (**MW**) ve aylık enerji tüketimi (**MWh**) resmî rapor birimleridir; canlı API'deki doğrulanmamış **kW*** etiketiyle karıştırılmamalıdır.\n"
-            + update_status_line
+            + scheduler_status_line
+            + last_update_line
         )
 
         if diffs:
