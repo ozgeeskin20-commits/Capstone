@@ -39,6 +39,8 @@ from src.auto_collector import (
 from src.dashboard_controller import describe_active_filters, filter_dataset, handle_file_upload
 from src.investment_page import render_investment_page
 from src.market_demo_page import render_market_demo_page
+from src.page_pdf_controls import render_page_pdf_controls
+from src.report_recorder import begin_capture, end_capture
 from src.lifecycle_page import render_lifecycle_section
 from src.ev_transition import DEFAULT_TRANSITION_DURATION_MS, render_ev_tab_transition
 from src.data_loader import generate_synthetic_fixture, load_dataset
@@ -463,25 +465,28 @@ PAGE_TITLES = {
     "Elektrikli Araç Pazarı": "Elektrikli Araç Pazarı",
 }
 
-if active_page == "Genel Bakış":
-    st.markdown(f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>', unsafe_allow_html=True)
-else:
-    obs_text = (
-        f'<span>Gözlem: <strong>{ts_display}</strong></span>'
-        if freshness and ts_display
-        else (
-            f'<span class="stale-inline"><span class="stale-dot"></span>Güncel değil</span><span>· {ts_display}</span>'
-            if ts_display
-            else "<span>EPDK Verisi</span>"
+title_col, pdf_col = st.columns([5.2, 1.4], vertical_alignment="center")
+with title_col:
+    if active_page == "Genel Bakış":
+        st.markdown(f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>', unsafe_allow_html=True)
+    else:
+        obs_text = (
+            f'<span>Gözlem: <strong>{ts_display}</strong></span>'
+            if freshness and ts_display
+            else (
+                f'<span class="stale-inline"><span class="stale-dot"></span>Güncel değil</span><span>· {ts_display}</span>'
+                if ts_display
+                else "<span>EPDK Verisi</span>"
+            )
         )
-    )
-    st.markdown(
-        f'<div class="title-row">'
-        f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>'
-        f'<div class="obs-meta">{obs_text}</div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+        st.markdown(
+            f'<div class="title-row">'
+            f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>'
+            f'<div class="obs-meta">{obs_text}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+pdf_action_slot = pdf_col.empty()
 
 if is_synthetic:
     st.warning("Sentetik geliştirici test verisi aktif (gerçek EPDK verisi değildir).")
@@ -770,6 +775,7 @@ if is_dev_mode:
 # ==============================================================================
 # SAYFA 1: GENEL BAKIŞ (Temiz İlk Ekran: Başlık -> Kapsam Filtreleri -> KPI -> Harita & Grafikler)
 # ==============================================================================
+begin_capture(active_page)
 if active_page == "Genel Bakış":
     _render_scope_notice()
     if filtered_df.empty:
@@ -2183,6 +2189,18 @@ else:
             },
         )
         st.caption("Kaynak: EPDK · İlçe verisi yetkili ulusal referans olmadan türetilmez.")
+
+page_capture = end_capture()
+if page_capture is not None:
+    render_page_pdf_controls(
+        slot=pdf_action_slot,
+        active_page=active_page,
+        page_title_tr=PAGE_TITLES[active_page],
+        capture=page_capture,
+        ts_display=ts_display,
+        snapshot_meta=snapshot_meta,
+        global_filter_descriptions=_active_filter_labels(),
+    )
 
 # Ana sayfa geçişlerinde elektrikli araç şarj animasyonu (yalnızca görsel geçiş; veri yenilemez)
 render_ev_tab_transition(duration_ms=DEFAULT_TRANSITION_DURATION_MS)

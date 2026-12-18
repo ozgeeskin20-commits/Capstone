@@ -1,0 +1,416 @@
+"""Consistent per-page PDF report preparation & download controls for all 11 pages.
+
+Strict scope isolation:
+- `Elektrikli Araç Pazarı` and `Yatırım Senaryoları` NEVER receive global station filters.
+- `Tarihsel Analiz` uses its own archive date range and subview controls.
+- Station-filtered pages reflect active global filters PLUS page-specific selectors.
+- Stale PDFs are automatically invalidated whenever page, language, filters,
+  scenario inputs, or underlying data change.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+import streamlit as st
+
+from src.i18n import get_language, translate
+from src.pdf_report import (
+    PdfChartRenderError,
+    PdfReportError,
+    PdfReportRequest,
+    build_pdf_filename,
+    compute_report_state_hash,
+    generate_pdf_report,
+)
+from src.report_recorder import ReportCapture
+
+PDF_CACHE_KEY = "_ev_pdf_report_cache"
+PDF_ERROR_KEY = "_ev_pdf_report_error"
+
+STATION_FILTER_INDEPENDENT_PAGES = {
+    "Tarihsel Analiz",
+    "Yatırım Senaryoları",
+    "Elektrikli Araç Pazarı",
+}
+
+
+def _tr(text: str, lang: str) -> str:
+    return translate(text, lang=lang) if lang == "en" else text
+
+
+def _fmt_list(values: Sequence[Any], lang: str, max_items: int = 5) -> str:
+    items = [_tr(str(v), lang) for v in values if v is not None and str(v).strip()]
+    if not items:
+        return ""
+    if len(items) <= max_items:
+        return ", ".join(items)
+    rest = len(items) - max_items
+    suffix = f" (+{rest} more)" if lang == "en" else f" (+{rest} diğer)"
+    return ", ".join(items[:max_items]) + suffix
+
+
+def _format_money(val: Any, lang: str) -> str:
+    try:
+        num = int(round(float(val)))
+    except (TypeError, ValueError):
+        return str(val)
+    if lang == "en":
+        return f"{num:,} TRY"
+    return f"{num:,}".replace(",", ".") + " TL"
+
+
+def _build_scope_filters(
+    active_page: str,
+    lang: str,
+    global_filter_descriptions: Sequence[str],
+    session_state: Dict[str, Any],
+    market_quality: Optional[Dict[str, Any]] = None,
+) -> List[Tuple[str, str]]:
+    """Collects exact, page-appropriate filter and input summaries."""
+    pairs: List[Tuple[str, str]] = []
+
+    if active_page == "Elektrikli Araç Pazarı":
+        pairs.append((
+            _tr("Kapsam", lang),
+            _tr("Ulusal aylık ODMD & EPDK raporları (istasyon filtrelerinden bağımsızdır)", lang),
+        ))
+        sm = session_state.get("market_demo_start_month")
+        em = session_state.get("market_demo_end_month")
+        if sm and em:
+            pairs.append((_tr("Seçili Ay Aralığı", lang), f"{sm} – {em}"))
+        return pairs
+
+    if active_page == "Yatırım Senaryoları":
+        pairs.append((
+            _tr("Kapsam", lang),
+            _tr("5 illik ulusal pilot senaryo (istasyon filtrelerinden bağımsızdır)", lang),
+        ))
+        budget = session_state.get("investment_budget", 10_000_000)
+        pairs.append((_tr("Yatırım Bütçesi (Varsayım)", lang), _format_money(budget, lang)))
+        min_one = bool(session_state.get("investment_min_socket", False))
+        pairs.append((
+            _tr("Her İle En Az 1 Soket", lang),
+            ("Yes" if min_one else "No") if lang == "en" else ("Evet" if min_one else "Hayır"),
+        ))
+        # Include any customized per-province costs / targets
+        custom_parts: List[str] = []
+        for code, prov_name in (
+            ("34", "İstanbul"), ("06", "Ankara"), ("35", "İzmir"), ("16", "Bursa"), ("38", "Kayseri")
+        ):
+            t_val = session_state.get(f"investment_target_{code}", 4)
+            c_val = session_state.get(f"investment_cost_{code}", 1_000_000)
+            custom_parts.append(f"{prov_name}: T={t_val}, c={_format_money(c_val, lang)}")
+        pairs.append((_tr("İl Hedef & Maliyet Varsayımları", lang), "; ".join(custom_parts)))
+        return pairs
+
+    if active_page == "Tarihsel Analiz":
+        pairs.append((
+            _tr("Kapsam", lang),
+            _tr("Tarihsel günlük arşiv serisi (anlık istasyon filtrelerinden bağımsızdır)", lang),
+        ))
+        s_day = session_state.get("hist_start_date")
+        e_day = session_state.get("hist_end_date")
+        if s_day and e_day:
+            pairs.append((_tr("Tarih Aralığı", lang), f"{s_day} – {e_day}"))
+        subview = session_state.get("hist_subview")
+        if subview:
+            pairs.append((_tr("Alt Görünüm", lang), _tr(str(subview), lang)))
+        for k_old, k_new, lbl in (
+            ("hist_cmp_old", "hist_cmp_new", "Karşılaştırma Günleri"),
+            ("hist_op_old", "hist_op_new", "Operatör Karşılaştırma"),
+            ("hist_prov_old", "hist_prov_new", "İl Karşılaştırma"),
+        ):
+            v_old, v_new = session_state.get(k_old), session_state.get(k_new)
+            if v_old and v_new:
+                pairs.append((_tr(lbl, lang), f"{v_old} → {v_new}"))
+        return pairs
+
+    # Station-filtered pages (all other 8 pages)
+    if global_filter_descriptions:
+        translated_filters = [_tr(f, lang) for f in global_filter_descriptions]
+        pairs.append((_tr("Aktif Filtreler", lang), " · ".join(translated_filters)))
+    else:
+        pairs.append((
+            _tr("Aktif Filtreler", lang),
+            "None (all registered stations in Türkiye)"
+            if lang == "en"
+            else "Yok (tüm Türkiye kayıtlı istasyonları)",
+        ))
+
+    if active_page == "Bölgesel Analiz":
+        if session_state.get("reg_prov_select"):
+            pairs.append((_tr("Seçili İl Profili", lang), str(session_state["reg_prov_select"])))
+        if session_state.get("reg_compare_provs"):
+            pairs.append((_tr("Karşılaştırılan İller", lang), _fmt_list(session_state["reg_compare_provs"], lang)))
+        if session_state.get("reg_rank_metric"):
+            pairs.append((_tr("Sıralama Metriği", lang), _tr(str(session_state["reg_rank_metric"]), lang)))
+    elif active_page == "Operatör Analizi":
+        if session_state.get("op_intel_select"):
+            pairs.append((_tr("Seçili Operatör", lang), str(session_state["op_intel_select"])))
+        if session_state.get("op_compare_ops"):
+            pairs.append((_tr("Karşılaştırılan Operatörler", lang), _fmt_list(session_state["op_compare_ops"], lang)))
+    elif active_page == "Rekabet Analizi":
+        if session_state.get("comp_basis"):
+            pairs.append((_tr("Hesaplama Bazı", lang), _tr(str(session_state["comp_basis"]), lang)))
+    elif active_page == "İstasyon Özellikleri":
+        if session_state.get("station_attr_tab"):
+            pairs.append((_tr("Seçili Alt Görünüm", lang), _tr(str(session_state["station_attr_tab"]), lang)))
+    elif active_page == "Türkiye Haritası":
+        if session_state.get("map_view_mode"):
+            pairs.append((_tr("Harita Görünümü", lang), _tr(str(session_state["map_view_mode"]), lang)))
+        if session_state.get("map_metric_select"):
+            pairs.append((_tr("Harita Metriği", lang), _tr(str(session_state["map_metric_select"]), lang)))
+        if session_state.get("map_operator_select"):
+            pairs.append((_tr("Seçili Operatör", lang), str(session_state["map_operator_select"])))
+
+    return pairs
+
+
+def _build_data_period_and_notes(
+    active_page: str,
+    lang: str,
+    ts_display: Optional[str],
+    snapshot_meta: Dict[str, Any],
+    session_state: Dict[str, Any],
+    market_quality: Optional[Dict[str, Any]] = None,
+) -> Tuple[str, str, List[str]]:
+    """Returns (data_period, data_fingerprint, verified_methodology_notes)."""
+    snap_id = str(
+        snapshot_meta.get("snapshot_id")
+        or snapshot_meta.get("csv_sha256")
+        or snapshot_meta.get("sha256_hash")
+        or "unknown"
+    )
+    obs_label = ts_display or ("Unknown date" if lang == "en" else "Tarih bilinmiyor")
+
+    if active_page == "Elektrikli Araç Pazarı":
+        sm = session_state.get("market_demo_start_month") or "2025-01"
+        em = session_state.get("market_demo_end_month") or "2026-11"
+        prep = (market_quality or {}).get("prepared_date") or "-"
+        epdk_m = (market_quality or {}).get("epdk_months", "-")
+        odmd_r = (market_quality or {}).get("odmd_reports", "-")
+        if lang == "en":
+            period = f"Selected range: {sm} – {em} · Last verified package: {prep}"
+            notes = [
+                "Sources: Official monthly reports of ODMD (passenger-car sales) and EPDK (commercial charging infrastructure & consumption).",
+                "Missing observations: Months without an EPDK report are left blank (never filled with zero or carried forward).",
+            ]
+        else:
+            period = f"Seçili aralık: {sm} – {em} · Son doğrulanan paket: {prep}"
+            notes = [
+                "Kaynaklar: Resmî ODMD (otomobil satışları) ve EPDK (ticari şarj altyapısı ve tüketimi) aylık istatistik raporları.",
+                "Eksik gözlemler: EPDK aylık raporu bulunmayan aylar boş bırakılır; sıfırla doldurulmaz veya önceki aydan taşınmaz.",
+            ]
+        fingerprint = f"market_demo:{prep}:{odmd_r}:{epdk_m}:{sm}:{em}"
+        return period, fingerprint, notes
+
+    if active_page == "Yatırım Senaryoları":
+        if lang == "en":
+            period = f"EPDK October 2026 monthly report (energy weights) · EPDK registry snapshot: {obs_label}"
+            notes = [
+                "Scenario assumptions: Budget, per-socket investment cost, and province targets are user-defined scenario assumptions, not commercial quotes, demand forecasts, ROI, or unmet capacity estimates.",
+                "Observed data vs. assumptions: Activity weights come from realized commercial AC/DC charging consumption (MWh) in the official EPDK October 2026 report; public DC socket counts provide current registry context only.",
+                "Scope independence: Station-level sidebar/toolbar filters are not applied to this national pilot scenario.",
+            ]
+        else:
+            period = f"EPDK Ekim 2026 aylık raporu (enerji ağırlıkları) · EPDK istasyon gözlemi: {obs_label}"
+            notes = [
+                "Senaryo varsayımı: Bütçe, soket başı yatırım maliyeti ve il hedefleri kullanıcı tarafından tanımlanan senaryo varsayımlarıdır; ticari teklif, talep tahmini, kârlılık veya ölçülmüş kapasite açığı değildir.",
+                "Gözlenen veri ayrımı: Faaliyet ağırlıkları resmî EPDK Ekim 2026 aylık raporundaki gerçekleşen AC/DC toplam enerji tüketiminden (MWh) gelir; halka açık DC soket sayıları yalnızca güncel bağlam sunar.",
+                "Kapsam bağımsızlığı: İstasyon filtreleri bu ulusal pilot senaryo hesabına uygulanmaz.",
+            ]
+        fingerprint = f"investment:{snap_id}:epdk_2026_10"
+        return period, fingerprint, notes
+
+    if active_page == "Tarihsel Analiz":
+        s_day = session_state.get("hist_start_date") or "-"
+        e_day = session_state.get("hist_end_date") or "-"
+        if lang == "en":
+            period = f"Archive range: {s_day} – {e_day} · Latest snapshot: {obs_label}"
+            notes = [
+                "Source: Daily EPDK charging-registry archive snapshots (Europe/Istanbul observation dates).",
+                "Observation vs. installation: Register entries/exits reflect appearances/disappearances in EPDK registry snapshots, not confirmed physical construction or permanent closures.",
+                "Missing archive days are never filled with zero or interpolated.",
+                "Power unit caveat (kW*): The raw `soketGucu` field unit is not officially verified in the EPDK station API; labeled as kW* without MW conversion.",
+            ]
+        else:
+            period = f"Arşiv aralığı: {s_day} – {e_day} · Son gözlem: {obs_label}"
+            notes = [
+                "Kaynak: Günlük EPDK şarj ağı kayıt arşivi gözlemleri (Europe/Istanbul gözlem tarihleri).",
+                "Kayıt gözlemi ayrımı: Kayda giriş/çıkış sayıları EPDK kayıt gözlemlerindeki değişimi gösterir; fiziksel kurulum veya kesin kapanış anlamına gelmez.",
+                "Arşivde eksik olan gözlem günleri sıfır kabul edilmez ve tahminle doldurulmaz.",
+                "Güç birimi notu (kW*): İstasyon API'sindeki `soketGucu` alanının birimi kaynakta resmen doğrulanmadığı için kW* olarak etiketlenir ve MW dönüşümü yapılmaz.",
+            ]
+        fingerprint = f"history:{snap_id}:{s_day}:{e_day}"
+        return period, fingerprint, notes
+
+    # Standard EPDK station-registry pages
+    if lang == "en":
+        period = f"EPDK Registry Observation: {obs_label}"
+        notes = [
+            "Source: EPDK EV Charging Network Registry (registered stations and unique sockets; reflects registry records, not live operational uptime).",
+            "Power unit caveat (kW*): The `soketGucu` unit is not officially confirmed by the EPDK API; values are preserved unmodified and labeled kW* without MW conversion.",
+            "Classification integrity: Unique sockets reconcile as Total = AC + DC + Conflicting + Unknown; conflicting AC/DC records are never guessed into AC or DC.",
+        ]
+    else:
+        period = f"EPDK Kayıt Gözlemi: {obs_label}"
+        notes = [
+            "Kaynak: EPDK Şarj Ağı Kayıtları (kayıtlı istasyon ve benzersiz soket sayılarıdır; anlık canlı çalışma/arıza durumunu değil kayıt varlığını gösterir).",
+            "Güç birimi notu (kW*): EPDK API'sindeki `soketGucu` alanının fiziksel birimi kaynakta doğrulanmadığı için değerler değiştirilmeden kW* etiketiyle sunulur ve MW dönüşümü yapılmaz.",
+            "Sınıflandırma bütünlüğü: Benzersiz soketler Toplam = AC + DC + Çelişkili + Bilinmeyen olarak mutabık tutulur; çelişkili kayıtlar tahminle AC veya DC'ye atanmaz.",
+        ]
+    return period, f"snapshot:{snap_id}", notes
+
+
+def _load_market_quality_safe() -> Optional[Dict[str, Any]]:
+    try:
+        from src.market_demo_page import MARKET_DEMO_DIR
+
+        q_path = Path(MARKET_DEMO_DIR) / "quality.json"
+        if q_path.exists():
+            return json.loads(q_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return None
+
+
+def build_page_pdf_request(
+    *,
+    active_page: str,
+    page_title_tr: str,
+    capture: ReportCapture,
+    ts_display: Optional[str],
+    snapshot_meta: Dict[str, Any],
+    global_filter_descriptions: Sequence[str],
+    session_state: Dict[str, Any],
+    lang: Optional[str] = None,
+) -> Tuple[PdfReportRequest, str]:
+    """Constructs a PdfReportRequest and its deterministic state_hash for the active page."""
+    resolved_lang = lang or get_language()
+    market_quality = _load_market_quality_safe() if active_page == "Elektrikli Araç Pazarı" else None
+
+    scope_filters = _build_scope_filters(
+        active_page=active_page,
+        lang=resolved_lang,
+        global_filter_descriptions=global_filter_descriptions,
+        session_state=session_state,
+        market_quality=market_quality,
+    )
+    data_period, data_fingerprint, methodology_notes = _build_data_period_and_notes(
+        active_page=active_page,
+        lang=resolved_lang,
+        ts_display=ts_display,
+        snapshot_meta=snapshot_meta,
+        session_state=session_state,
+        market_quality=market_quality,
+    )
+    display_title = _tr(page_title_tr, resolved_lang)
+    state_hash = compute_report_state_hash(
+        page_id=active_page,
+        lang=resolved_lang,
+        data_fingerprint=data_fingerprint,
+        scope_filters=scope_filters,
+        metrics=capture.metrics,
+        chart_count=len(capture.charts),
+        table_count=len(capture.tables),
+    )
+    req = PdfReportRequest(
+        page_id=active_page,
+        page_title=display_title,
+        lang=resolved_lang,
+        data_period=data_period,
+        scope_filters=scope_filters,
+        capture=capture,
+        methodology_notes=methodology_notes,
+        data_fingerprint=data_fingerprint,
+    )
+    return req, state_hash
+
+
+def render_page_pdf_controls(
+    *,
+    slot: Any,
+    active_page: str,
+    page_title_tr: str,
+    capture: ReportCapture,
+    ts_display: Optional[str],
+    snapshot_meta: Dict[str, Any],
+    global_filter_descriptions: Sequence[str],
+    pdf_generator: Optional[Callable[[PdfReportRequest], bytes]] = None,
+) -> str:
+    """Renders the consistent PDF prepare/download control in `slot` and invalidates stale PDFs.
+
+    Returns the current `state_hash`.
+    """
+    req, state_hash = build_page_pdf_request(
+        active_page=active_page,
+        page_title_tr=page_title_tr,
+        capture=capture,
+        ts_display=ts_display,
+        snapshot_meta=snapshot_meta,
+        global_filter_descriptions=global_filter_descriptions,
+        session_state=dict(st.session_state),
+    )
+
+    cached = st.session_state.get(PDF_CACHE_KEY)
+    if not isinstance(cached, dict) or cached.get("state_hash") != state_hash:
+        # Invalidate any stale PDF as soon as page, language, filters, inputs, or data change
+        st.session_state.pop(PDF_CACHE_KEY, None)
+        cached = None
+
+    err_state = st.session_state.get(PDF_ERROR_KEY)
+    if isinstance(err_state, dict) and err_state.get("state_hash") != state_hash:
+        st.session_state.pop(PDF_ERROR_KEY, None)
+        err_state = None
+
+    with slot.container():
+        if cached is not None:
+            st.download_button(
+                "PDF Raporunu İndir",
+                data=cached["pdf_bytes"],
+                file_name=cached["filename"],
+                mime="application/pdf",
+                key="pdf_download_btn",
+                use_container_width=True,
+                type="primary",
+            )
+        else:
+            if st.button(
+                "PDF Raporu Hazırla",
+                key="pdf_prepare_btn",
+                use_container_width=True,
+            ):
+                try:
+                    generator = pdf_generator or generate_pdf_report
+                    with st.spinner("PDF raporu hazırlanıyor..."):
+                        pdf_bytes = generator(req)
+                    filename = build_pdf_filename(active_page, req.lang)
+                    st.session_state[PDF_CACHE_KEY] = {
+                        "state_hash": state_hash,
+                        "pdf_bytes": pdf_bytes,
+                        "filename": filename,
+                    }
+                    st.session_state.pop(PDF_ERROR_KEY, None)
+                    st.rerun()
+                except (PdfChartRenderError, PdfReportError) as exc:
+                    st.session_state.pop(PDF_CACHE_KEY, None)
+                    st.session_state[PDF_ERROR_KEY] = {
+                        "state_hash": state_hash,
+                        "message": str(exc),
+                    }
+                    st.error(f"PDF raporu oluşturulamadı: {exc}")
+                except Exception as exc:
+                    st.session_state.pop(PDF_CACHE_KEY, None)
+                    st.session_state[PDF_ERROR_KEY] = {
+                        "state_hash": state_hash,
+                        "message": str(exc),
+                    }
+                    st.error(f"PDF raporu oluşturulamadı: {exc}")
+
+        if isinstance(err_state, dict) and err_state.get("message") and cached is None:
+            st.error(f"PDF raporu oluşturulamadı: {err_state['message']}")
+
+    return state_hash
