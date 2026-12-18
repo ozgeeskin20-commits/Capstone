@@ -24,8 +24,9 @@ import copy
 import functools
 import os
 import re
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
+from src.report_recorder import get_active_capture
 from src.translations_en import EXACT, PATTERNS, TEMPLATES
 
 LANG_KEY = "lang"
@@ -494,14 +495,41 @@ def _choice_call(func: Callable, offset: int, args: tuple, kwargs: Dict[str, Any
     return restore(func(*args, **kwargs))
 
 
+def _record_call(kind: str, func_name: str, offset: int, args: Sequence[Any], kwargs: Dict[str, Any]) -> None:
+    """Zero-overhead hook feeding already-translated UI elements to the active PDF recorder."""
+    capture = get_active_capture()
+    if capture is None:
+        return
+    i0 = offset
+    if kind == "metric":
+        label, _ = _arg_or_kw(tuple(args), kwargs, i0, "label")
+        value, _ = _arg_or_kw(tuple(args), kwargs, i0 + 1, "value")
+        delta, _ = _arg_or_kw(tuple(args), kwargs, i0 + 2, "delta")
+        capture.record_metric(label, value, delta)
+    elif kind == "plotly":
+        fig, _ = _arg_or_kw(tuple(args), kwargs, i0, "figure_or_data")
+        capture.record_plotly(fig)
+    elif kind == "dataframe":
+        data, _ = _arg_or_kw(tuple(args), kwargs, i0, "data")
+        capture.record_dataframe(data, column_config=kwargs.get("column_config"))
+    elif kind == "text":
+        body, _ = _arg_or_kw(tuple(args), kwargs, i0, "body")
+        capture.record_text(func_name, body)
+    elif kind == "write":
+        if len(args) == i0 + 1 and isinstance(args[i0], str):
+            capture.record_text("write", args[i0])
+
+
 def _make_wrapper(func: Callable, kind: str, bound: bool) -> Callable:
     offset = 0 if bound else 1  # sınıf metodlarında args[0] = self
+    func_name = getattr(func, "__name__", kind)
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         if kind == "choice":
             return _choice_call(func, offset, args, kwargs)
         if get_language() == DEFAULT_LANG:
+            _record_call(kind, func_name, offset, args, kwargs)
             return func(*args, **kwargs)
         args = list(args)
         i0 = offset
@@ -516,6 +544,9 @@ def _make_wrapper(func: Callable, kind: str, bound: bool) -> Callable:
 
         if kind == "text":
             tr_arg(i0, "body")
+        elif kind == "write":
+            if len(args) == i0 + 1 and isinstance(args[i0], str):
+                args[i0] = translate(args[i0])
         elif kind == "metric":
             tr_arg(i0, "label")
             tr_arg(i0 + 1, "value")
@@ -536,6 +567,7 @@ def _make_wrapper(func: Callable, kind: str, bound: bool) -> Callable:
                 _set_arg(args, kwargs, i0, "data", _translate_dataframe_args(value, kwargs), positional)
         elif kind == "spinner":
             tr_arg(i0, "text")
+        _record_call(kind, func_name, offset, args, kwargs)
         return func(*args, **kwargs)
 
     wrapper.__wrapped_i18n__ = True  # type: ignore[attr-defined]
@@ -559,6 +591,7 @@ def _make_column_wrapper(func: Callable) -> Callable:
 
 _KINDS: Dict[str, Iterable[str]] = {
     "text": ("markdown", "caption", "info", "warning", "error", "success", "title", "header", "subheader", "text"),
+    "write": ("write",),
     "metric": ("metric",),
     "label": ("expander", "button", "download_button", "checkbox", "toggle", "slider", "select_slider",
               "date_input", "number_input", "text_input", "popover"),
