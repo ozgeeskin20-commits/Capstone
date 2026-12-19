@@ -120,6 +120,110 @@ class PdfReportRequest:
     max_table_cols: int = DEFAULT_MAX_TABLE_COLS
 
 
+def _normalize_for_hash(obj: Any) -> Any:
+    """Deterministically normalizes Python/NumPy/Pandas structures for SHA-256 hashing."""
+    if obj is None or isinstance(obj, (bool, int, str)):
+        return obj
+    if isinstance(obj, float):
+        if pd.isna(obj):
+            return "__NaN__"
+        return round(obj, 8)
+    if isinstance(obj, dict):
+        out = {}
+        for k in sorted(obj.keys(), key=str):
+            ks = str(k)
+            if ks == "geojson" and isinstance(obj[k], dict):
+                feats = obj[k].get("features") or []
+                out[ks] = {"type": obj[k].get("type"), "feature_count": len(feats)}
+            else:
+                out[ks] = _normalize_for_hash(obj[k])
+        return out
+    if isinstance(obj, (list, tuple)):
+        return [_normalize_for_hash(v) for v in obj]
+    # Handle NumPy arrays / scalars and pandas Series/Index cleanly without heavy copies
+    if hasattr(obj, "tolist"):
+        try:
+            return _normalize_for_hash(obj.tolist())
+        except Exception:
+            pass
+    if hasattr(obj, "item"):
+        try:
+            return _normalize_for_hash(obj.item())
+        except Exception:
+            pass
+    return str(obj)
+
+
+def _fingerprint_chart(chart_entry: Dict[str, Any]) -> Dict[str, Any]:
+    """Builds a fast, deterministic fingerprint of a Plotly figure's data, titles, and layout."""
+    fig = chart_entry.get("figure")
+    fig_json: Dict[str, Any] = {}
+    if fig is not None and hasattr(fig, "to_plotly_json"):
+        try:
+            raw = fig.to_plotly_json()
+            traces = []
+            for tr in raw.get("data") or []:
+                if not isinstance(tr, dict):
+                    continue
+                trace_fp = {
+                    k: _normalize_for_hash(tr[k])
+                    for k in (
+                        "type", "name", "mode", "orientation", "x", "y", "z",
+                        "values", "labels", "locations", "featureidkey",
+                        "lon", "lat", "text", "zmin", "zmax", "colorscale",
+                        "coloraxis", "showscale", "marker",
+                    )
+                    if k in tr
+                }
+                if "geojson" in tr and isinstance(tr["geojson"], dict):
+                    trace_fp["geojson_features"] = len(tr["geojson"].get("features") or [])
+                traces.append(trace_fp)
+            layout = raw.get("layout") or {}
+            layout_fp = {
+                k: _normalize_for_hash(layout[k])
+                for k in ("title", "xaxis", "yaxis", "yaxis2", "coloraxis", "barmode", "geo")
+                if k in layout
+            }
+            fig_json = {"traces": traces, "layout": layout_fp}
+        except Exception:
+            fig_json = {"repr": repr(fig)}
+    return {
+        "title": str(chart_entry.get("title") or ""),
+        "subtitle": str(chart_entry.get("subtitle") or ""),
+        "figure": fig_json,
+    }
+
+
+def _fingerprint_table(
+    table_entry: Dict[str, Any],
+    max_rows: int = DEFAULT_MAX_TABLE_ROWS,
+    max_cols: int = DEFAULT_MAX_TABLE_COLS,
+) -> Dict[str, Any]:
+    """Builds an order-preserving deterministic fingerprint of a captured DataFrame."""
+    df = table_entry.get("df")
+    if not isinstance(df, pd.DataFrame):
+        return {"title": str(table_entry.get("title") or ""), "rows": 0}
+
+    kept_cols = [c for c in df.columns if not _is_url_series(df[c])]
+    if not kept_cols:
+        kept_cols = list(df.columns)
+    display_cols = kept_cols[:max_cols]
+    shown = df[display_cols].head(max_rows)
+    rows_fp = [
+        [_normalize_for_hash(val) for val in row]
+        for row in shown.itertuples(index=False, name=None)
+    ]
+    return {
+        "title": str(table_entry.get("title") or ""),
+        "subtitle": str(table_entry.get("subtitle") or ""),
+        "total_rows": int(len(df)),
+        "all_columns": [str(c) for c in df.columns],
+        "display_columns": [str(c) for c in display_cols],
+        "column_labels": {str(k): str(v) for k, v in (table_entry.get("column_labels") or {}).items()},
+        "shown_rows": rows_fp,
+    }
+
+
 def compute_report_state_hash(
     *,
     page_id: str,
@@ -127,10 +231,26 @@ def compute_report_state_hash(
     data_fingerprint: str,
     scope_filters: Sequence[Tuple[str, str]],
     metrics: Sequence[Dict[str, str]],
-    chart_count: int,
-    table_count: int,
+    charts: Optional[Sequence[Dict[str, Any]]] = None,
+    tables: Optional[Sequence[Dict[str, Any]]] = None,
+    narratives: Optional[Sequence[Dict[str, str]]] = None,
+    notes: Optional[Sequence[str]] = None,
+    methodology_notes: Optional[Sequence[str]] = None,
+    chart_count: Optional[int] = None,
+    table_count: Optional[int] = None,
 ) -> str:
-    """Computes a deterministic hash so stale PDFs cannot be downloaded after any change."""
+    """Computes a deterministic content-aware SHA-256 hash so stale PDFs are always invalidated.
+
+    Excludes wall-clock generation timestamps so identical report state keeps its cached PDF.
+    """
+    chart_fps = [_fingerprint_chart(c) for c in (charts or ())]
+    table_fps = [_fingerprint_table(t) for t in (tables or ())]
+    narrative_fps = [
+        [str(n.get("heading") or ""), str(n.get("text") or "")]
+        for n in (narratives or ())
+    ]
+    all_notes = [str(n) for n in (notes or ())] + [str(n) for n in (methodology_notes or ())]
+
     payload = {
         "page_id": page_id,
         "lang": lang,
@@ -140,8 +260,12 @@ def compute_report_state_hash(
             [m.get("label", ""), m.get("value", ""), m.get("delta", "")]
             for m in metrics
         ],
-        "chart_count": int(chart_count),
-        "table_count": int(table_count),
+        "chart_count": int(chart_count) if chart_count is not None else len(chart_fps),
+        "table_count": int(table_count) if table_count is not None else len(table_fps),
+        "charts": chart_fps,
+        "tables": table_fps,
+        "narratives": narrative_fps,
+        "notes": all_notes,
     }
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()

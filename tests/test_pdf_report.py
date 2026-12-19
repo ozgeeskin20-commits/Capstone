@@ -249,3 +249,224 @@ def _tiny_valid_png() -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (400, 200), (255, 255, 255)).save(buf, format="PNG")
     return buf.getvalue()
+
+
+def test_state_hash_detects_chart_table_and_notes_changes_with_identical_counts_and_kpis():
+    """Hash must change when chart data, table values/order, or notes change even if KPIs & counts stay identical."""
+    fig_a = go.Figure(go.Bar(x=["İstanbul", "Ankara"], y=[100, 50]))
+    fig_b = go.Figure(go.Bar(x=["İstanbul", "Ankara"], y=[100, 75]))  # Same shape/count, different value
+    fig_c = go.Figure(go.Bar(x=["İstanbul", "Ankara"], y=[100, 50]))
+    fig_c.update_layout(title="Farklı Başlık")
+
+    df_a = pd.DataFrame([{"il": "İstanbul", "soket": 100}, {"il": "Ankara", "soket": 50}])
+    df_reordered = pd.DataFrame([{"il": "Ankara", "soket": 50}, {"il": "İstanbul", "soket": 100}])
+    df_changed = pd.DataFrame([{"il": "İstanbul", "soket": 101}, {"il": "Ankara", "soket": 50}])
+
+    base_kwargs = dict(
+        page_id="Türkiye Haritası",
+        lang="tr",
+        data_fingerprint="snap-1",
+        scope_filters=[("Aktif Filtreler", "Yok")],
+        metrics=[{"label": "Soket", "value": "150", "delta": ""}],
+        charts=[{"title": "Harita", "subtitle": "", "figure": fig_a}],
+        tables=[{"title": "Özet", "subtitle": "", "df": df_a, "column_labels": {"il": "İl"}}],
+        narratives=[{"heading": "Özet", "text": "Metin A"}],
+        notes=["Not 1"],
+        methodology_notes=["Yöntem 1"],
+    )
+    h_base = compute_report_state_hash(**base_kwargs)
+    # Determinism: identical inputs produce identical hash (no timestamp jitter)
+    assert h_base == compute_report_state_hash(**base_kwargs)
+
+    # Chart data or title change with identical KPIs & chart_count == 1
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "charts": [{"title": "Harita", "subtitle": "", "figure": fig_b}]})
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "charts": [{"title": "Harita", "subtitle": "", "figure": fig_c}]})
+
+    # Table row order or cell value change with identical KPIs & table_count == 1
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "tables": [{"title": "Özet", "subtitle": "", "df": df_reordered, "column_labels": {"il": "İl"}}]})
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "tables": [{"title": "Özet", "subtitle": "", "df": df_changed, "column_labels": {"il": "İl"}}]})
+
+    # Methodology note or narrative change
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "methodology_notes": ["Yöntem 2"]})
+    assert h_base != compute_report_state_hash(**{**base_kwargs, "narratives": [{"heading": "Özet", "text": "Metin B"}]})
+
+
+def test_real_widget_keys_and_no_cross_page_or_inactive_subview_leak():
+    """Verifies real dashboard widget keys across pages and ensures stale keys never leak."""
+    from src.page_pdf_controls import build_page_pdf_request
+
+    cap = ReportCapture(page_id="test")
+    noisy_state = {
+        "investment_budget": 12_000_000,
+        "investment_minimum": True,
+        "reg_prov_select": "İstanbul",
+        "reg_prov_compare": ["İstanbul", "Ankara"],
+        "reg_rank_metric": "Benzersiz Soket Sayısı",
+        "op_intel_select": "ZES",
+        "op_intel_compare": ["ZES", "TRUGO"],
+        "comp_basis_select": "Güç (kW*)",
+        "turkey_map_mode": "81 İl Koroplet Haritası",
+        "choropleth_metric_select": "DC Soket Sayısı",
+        "map_operator_select": "ESKI_OPERATOR",  # Must NOT appear unless operator metric is selected!
+        "station_map_density_toggle": True,      # Must NOT appear in choropleth mode!
+        "hist_start_date": "2026-11-25",
+        "hist_end_date": "2026-12-19",
+        "hist_subview_select": "Operatör Gelişimi",
+        "hist_cmp_old": "2026-12-01",            # Inactive subview -> must NOT appear!
+        "hist_cmp_new": "2026-12-02",
+        "hist_op_old": "2026-11-29",             # Active subview -> MUST appear!
+        "hist_op_new": "2026-12-19",
+        "lifecycle_start": "2026-11-25",
+        "lifecycle_end": "2026-12-19",
+    }
+
+    # 1. Investment minimum=True -> Evet (TR) / Yes (EN), no technical key names
+    req_inv_tr, _ = build_page_pdf_request(
+        active_page="Yatırım Senaryoları", page_title_tr="Yatırım Senaryoları",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=["İl: İstanbul"], session_state=noisy_state, lang="tr",
+    )
+    inv_tr_dict = dict(req_inv_tr.scope_filters)
+    assert inv_tr_dict["Her İle En Az 1 Soket"] == "Evet"
+    assert "investment_minimum" not in str(req_inv_tr.scope_filters)
+    assert "İl: İstanbul" not in str(req_inv_tr.scope_filters)
+
+    req_inv_en, _ = build_page_pdf_request(
+        active_page="Yatırım Senaryoları", page_title_tr="Yatırım Senaryoları",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=["İl: İstanbul"], session_state=noisy_state, lang="en",
+    )
+    inv_en_dict = dict(req_inv_en.scope_filters)
+    assert inv_en_dict["At Least 1 Socket per Province"] == "Yes"
+
+    # 2. Türkiye Haritası choropleth mode: includes choropleth_metric_select, excludes inactive operator & density toggle
+    req_map, _ = build_page_pdf_request(
+        active_page="Türkiye Haritası", page_title_tr="Türkiye Şarj Altyapısı Haritası",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=noisy_state, lang="tr",
+    )
+    map_dict = dict(req_map.scope_filters)
+    assert map_dict["Harita Görünümü"] == "81 İl Koroplet Haritası"
+    assert map_dict["Harita Ölçütü"] == "DC Soket Sayısı"
+    assert "ESKI_OPERATOR" not in str(req_map.scope_filters)
+    assert "0,20° Izgara Yoğunluk Görünümü" not in map_dict
+
+    # Operator choropleth metric -> includes map_operator_select
+    op_map_state = {**noisy_state, "choropleth_metric_select": "Seçili Operatör Varlığı (Soket)"}
+    req_map_op, _ = build_page_pdf_request(
+        active_page="Türkiye Haritası", page_title_tr="Türkiye Şarj Altyapısı Haritası",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=op_map_state, lang="tr",
+    )
+    assert dict(req_map_op.scope_filters)["Seçili Operatör"] == "ESKI_OPERATOR"
+
+    # Station location map mode -> includes density toggle, excludes choropleth metric
+    stn_map_state = {**noisy_state, "turkey_map_mode": "İstasyon Konum Haritası"}
+    req_map_stn, _ = build_page_pdf_request(
+        active_page="Türkiye Haritası", page_title_tr="Türkiye Şarj Altyapısı Haritası",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=stn_map_state, lang="tr",
+    )
+    stn_dict = dict(req_map_stn.scope_filters)
+    assert stn_dict["0,20° Izgara Yoğunluk Görünümü"] == "Evet"
+    assert "Harita Ölçütü" not in stn_dict
+
+    # 3. Regional, Operator, Competition, Historical real keys
+    req_reg, _ = build_page_pdf_request(
+        active_page="Bölgesel Analiz", page_title_tr="Bölgesel Altyapı Analizi (81 İl)",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=noisy_state, lang="tr",
+    )
+    assert "İstanbul, Ankara" in dict(req_reg.scope_filters)["Karşılaştırılan İller"]
+
+    req_op, _ = build_page_pdf_request(
+        active_page="Operatör Analizi", page_title_tr="Operatör Performans ve Ayak İzi Analizi",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=noisy_state, lang="tr",
+    )
+    assert "ZES, TRUGO" in dict(req_op.scope_filters)["Karşılaştırılan Operatörler"]
+
+    req_comp, _ = build_page_pdf_request(
+        active_page="Rekabet Analizi", page_title_tr="Piyasa Rekabet ve Yoğunlaşma Yapısı",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=[], session_state=noisy_state, lang="tr",
+    )
+    assert dict(req_comp.scope_filters)["Hesaplama Bazı"] == "Güç (kW*)"
+
+    req_hist, _ = build_page_pdf_request(
+        active_page="Tarihsel Analiz", page_title_tr="Tarihsel Analiz ve Gelişim",
+        capture=cap, ts_display="19.12.2026", snapshot_meta={"snapshot_id": "s1"},
+        global_filter_descriptions=["İl: İstanbul"], session_state=noisy_state, lang="tr",
+    )
+    hist_dict = dict(req_hist.scope_filters)
+    assert hist_dict["Alt Görünüm"] == "Operatör Gelişimi"
+    assert hist_dict["Operatör Karşılaştırma Günleri"] == "2026-11-29 → 2026-12-19"
+    assert hist_dict["Dönemsel Giriş / Çıkış Aralığı"] == "2026-11-25 – 2026-12-19"
+    assert "2026-12-01" not in str(req_hist.scope_filters)
+    assert "İl: İstanbul" not in str(req_hist.scope_filters)
+
+
+def test_apptest_map_metric_and_mode_change_invalidate_cached_pdf_and_preserve_unchanged(
+    isolated_station_snapshot, monkeypatch
+):
+    """Changing map metric or map mode keeps chart_count == 1 but MUST invalidate cached PDF; unchanged rerun keeps it."""
+    monkeypatch.setattr(
+        "src.page_pdf_controls.generate_pdf_report",
+        lambda req: generate_pdf_report(req, chart_renderer=lambda _f, _t: _tiny_valid_png()),
+    )
+
+    at = AppTest.from_file(APP_PATH, default_timeout=45)
+    at.session_state["active_nav_page"] = "Türkiye Haritası"
+    at.run()
+    assert not at.exception
+
+    # Prepare PDF with default choropleth metric ("Benzersiz Soket Sayısı")
+    next(b for b in at.button if b.key == "pdf_prepare_btn").click().run()
+    assert not at.exception
+    assert "_ev_pdf_report_cache" in at.session_state
+    cached_hash = at.session_state["_ev_pdf_report_cache"]["state_hash"]
+
+    # Unchanged rerun MUST preserve cached PDF
+    at.run()
+    assert not at.exception
+    assert "_ev_pdf_report_cache" in at.session_state
+    assert at.session_state["_ev_pdf_report_cache"]["state_hash"] == cached_hash
+
+    # Change choropleth metric (chart_count is STILL 1!) -> stale PDF MUST be invalidated
+    at.selectbox(key="choropleth_metric_select").set_value("DC Soket Sayısı").run()
+    assert not at.exception
+    assert "_ev_pdf_report_cache" not in at.session_state
+    assert any(b.key == "pdf_prepare_btn" for b in at.button)
+
+    # Re-prepare and then switch map mode to "İstasyon Konum Haritası" (chart_count is STILL 1!) -> MUST invalidate
+    next(b for b in at.button if b.key == "pdf_prepare_btn").click().run()
+    assert "_ev_pdf_report_cache" in at.session_state
+    at.session_state["turkey_map_mode"] = "İstasyon Konum Haritası"
+    at.run()
+    assert not at.exception
+    assert "_ev_pdf_report_cache" not in at.session_state
+    assert any(b.key == "pdf_prepare_btn" for b in at.button)
+
+
+def test_apptest_investment_minimum_checkbox_reflected_in_pdf(isolated_station_snapshot, monkeypatch):
+    """Checking 'Her ile en az 1 soket' (investment_minimum) must appear as Evet in the prepared PDF."""
+    captured = []
+
+    def fake_gen(req):
+        captured.append(req)
+        return generate_pdf_report(req, chart_renderer=lambda _f, _t: _tiny_valid_png())
+
+    monkeypatch.setattr("src.page_pdf_controls.generate_pdf_report", fake_gen)
+    at = AppTest.from_file(APP_PATH, default_timeout=45)
+    at.session_state["active_nav_page"] = "Yatırım Senaryoları"
+    at.session_state["investment_minimum"] = True
+    at.run()
+    assert not at.exception
+    next(b for b in at.button if b.key == "pdf_prepare_btn").click().run()
+    assert not at.exception
+    assert len(captured) == 1
+    assert dict(captured[0].scope_filters)["Her İle En Az 1 Soket"] == "Evet"
+    _, text = _extract_pdf_text(at.session_state["_ev_pdf_report_cache"]["pdf_bytes"])
+    flat_text = " ".join(text.split())
+    assert "Her İle En Az 1 Soket: Evet" in flat_text
+    assert "investment_minimum" not in flat_text

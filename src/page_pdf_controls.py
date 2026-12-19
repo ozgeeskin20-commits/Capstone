@@ -17,6 +17,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import streamlit as st
 
 from src.i18n import get_language, translate
+from src.map_views import CHOROPLETH_METRICS
 from src.pdf_report import (
     PdfChartRenderError,
     PdfReportError,
@@ -90,20 +91,22 @@ def _build_scope_filters(
         ))
         budget = session_state.get("investment_budget", 10_000_000)
         pairs.append((_tr("Yatırım Bütçesi (Varsayım)", lang), _format_money(budget, lang)))
-        min_one = bool(session_state.get("investment_min_socket", False))
+        min_one = bool(session_state.get("investment_minimum", False))
         pairs.append((
             _tr("Her İle En Az 1 Soket", lang),
             ("Yes" if min_one else "No") if lang == "en" else ("Evet" if min_one else "Hayır"),
         ))
-        # Include any customized per-province costs / targets
         custom_parts: List[str] = []
         for code, prov_name in (
             ("34", "İstanbul"), ("06", "Ankara"), ("35", "İzmir"), ("16", "Bursa"), ("38", "Kayseri")
         ):
             t_val = session_state.get(f"investment_target_{code}", 4)
             c_val = session_state.get(f"investment_cost_{code}", 1_000_000)
-            custom_parts.append(f"{prov_name}: T={t_val}, c={_format_money(c_val, lang)}")
-        pairs.append((_tr("İl Hedef & Maliyet Varsayımları", lang), "; ".join(custom_parts)))
+            if lang == "en":
+                custom_parts.append(f"{prov_name}: Target {t_val} sockets, Cost {_format_money(c_val, lang)}")
+            else:
+                custom_parts.append(f"{prov_name}: Hedef {t_val} soket, Maliyet {_format_money(c_val, lang)}")
+        pairs.append((_tr("İl Hedef ve Maliyet Varsayımları", lang), "; ".join(custom_parts)))
         return pairs
 
     if active_page == "Tarihsel Analiz":
@@ -115,17 +118,25 @@ def _build_scope_filters(
         e_day = session_state.get("hist_end_date")
         if s_day and e_day:
             pairs.append((_tr("Tarih Aralığı", lang), f"{s_day} – {e_day}"))
-        subview = session_state.get("hist_subview")
-        if subview:
-            pairs.append((_tr("Alt Görünüm", lang), _tr(str(subview), lang)))
-        for k_old, k_new, lbl in (
-            ("hist_cmp_old", "hist_cmp_new", "Karşılaştırma Günleri"),
-            ("hist_op_old", "hist_op_new", "Operatör Karşılaştırma"),
-            ("hist_prov_old", "hist_prov_new", "İl Karşılaştırma"),
-        ):
-            v_old, v_new = session_state.get(k_old), session_state.get(k_new)
+        subview = session_state.get("hist_subview_select") or "Ulusal Eğilim & İstasyon Farkı"
+        pairs.append((_tr("Alt Görünüm", lang), _tr(str(subview), lang)))
+        # Include ONLY the comparison dates belonging to the currently active subview
+        if subview == "Ulusal Eğilim & İstasyon Farkı":
+            v_old, v_new = session_state.get("hist_cmp_old"), session_state.get("hist_cmp_new")
             if v_old and v_new:
-                pairs.append((_tr(lbl, lang), f"{v_old} → {v_new}"))
+                pairs.append((_tr("İstasyon Karşılaştırma Günleri", lang), f"{v_old} → {v_new}"))
+        elif subview == "Operatör Gelişimi":
+            v_old, v_new = session_state.get("hist_op_old"), session_state.get("hist_op_new")
+            if v_old and v_new:
+                pairs.append((_tr("Operatör Karşılaştırma Günleri", lang), f"{v_old} → {v_new}"))
+        else:
+            v_old, v_new = session_state.get("hist_prov_old"), session_state.get("hist_prov_new")
+            if v_old and v_new:
+                pairs.append((_tr("İl Karşılaştırma Günleri", lang), f"{v_old} → {v_new}"))
+        lc_start = session_state.get("lifecycle_start")
+        lc_end = session_state.get("lifecycle_end")
+        if lc_start and lc_end:
+            pairs.append((_tr("Dönemsel Giriş / Çıkış Aralığı", lang), f"{lc_start} – {lc_end}"))
         return pairs
 
     # Station-filtered pages (all other 8 pages)
@@ -143,28 +154,38 @@ def _build_scope_filters(
     if active_page == "Bölgesel Analiz":
         if session_state.get("reg_prov_select"):
             pairs.append((_tr("Seçili İl Profili", lang), str(session_state["reg_prov_select"])))
-        if session_state.get("reg_compare_provs"):
-            pairs.append((_tr("Karşılaştırılan İller", lang), _fmt_list(session_state["reg_compare_provs"], lang)))
+        if session_state.get("reg_prov_compare"):
+            pairs.append((_tr("Karşılaştırılan İller", lang), _fmt_list(session_state["reg_prov_compare"], lang)))
         if session_state.get("reg_rank_metric"):
-            pairs.append((_tr("Sıralama Metriği", lang), _tr(str(session_state["reg_rank_metric"]), lang)))
+            pairs.append((_tr("Sıralama Ölçütü", lang), _tr(str(session_state["reg_rank_metric"]), lang)))
     elif active_page == "Operatör Analizi":
         if session_state.get("op_intel_select"):
             pairs.append((_tr("Seçili Operatör", lang), str(session_state["op_intel_select"])))
-        if session_state.get("op_compare_ops"):
-            pairs.append((_tr("Karşılaştırılan Operatörler", lang), _fmt_list(session_state["op_compare_ops"], lang)))
+        if session_state.get("op_intel_compare"):
+            pairs.append((_tr("Karşılaştırılan Operatörler", lang), _fmt_list(session_state["op_intel_compare"], lang)))
     elif active_page == "Rekabet Analizi":
-        if session_state.get("comp_basis"):
-            pairs.append((_tr("Hesaplama Bazı", lang), _tr(str(session_state["comp_basis"]), lang)))
+        if session_state.get("comp_basis_select"):
+            pairs.append((_tr("Hesaplama Bazı", lang), _tr(str(session_state["comp_basis_select"]), lang)))
     elif active_page == "İstasyon Özellikleri":
         if session_state.get("station_attr_tab"):
             pairs.append((_tr("Seçili Alt Görünüm", lang), _tr(str(session_state["station_attr_tab"]), lang)))
     elif active_page == "Türkiye Haritası":
-        if session_state.get("map_view_mode"):
-            pairs.append((_tr("Harita Görünümü", lang), _tr(str(session_state["map_view_mode"]), lang)))
-        if session_state.get("map_metric_select"):
-            pairs.append((_tr("Harita Metriği", lang), _tr(str(session_state["map_metric_select"]), lang)))
-        if session_state.get("map_operator_select"):
-            pairs.append((_tr("Seçili Operatör", lang), str(session_state["map_operator_select"])))
+        map_mode = session_state.get("turkey_map_mode") or "81 İl Koroplet Haritası"
+        pairs.append((_tr("Harita Görünümü", lang), _tr(str(map_mode), lang)))
+        if map_mode == "81 İl Koroplet Haritası":
+            metric_label = session_state.get("choropleth_metric_select")
+            if metric_label:
+                pairs.append((_tr("Harita Ölçütü", lang), _tr(str(metric_label), lang)))
+            # Include map_operator_select ONLY when the operator-distribution choropleth metric is active
+            if CHOROPLETH_METRICS.get(str(metric_label or ""), {}).get("col") == "operator_sockets":
+                if session_state.get("map_operator_select"):
+                    pairs.append((_tr("Seçili Operatör", lang), str(session_state["map_operator_select"])))
+        else:
+            show_density = bool(session_state.get("station_map_density_toggle", False))
+            pairs.append((
+                _tr("0,20° Izgara Yoğunluk Görünümü", lang),
+                ("Yes" if show_density else "No") if lang == "en" else ("Evet" if show_density else "Hayır"),
+            ))
 
     return pairs
 
@@ -314,8 +335,11 @@ def build_page_pdf_request(
         data_fingerprint=data_fingerprint,
         scope_filters=scope_filters,
         metrics=capture.metrics,
-        chart_count=len(capture.charts),
-        table_count=len(capture.tables),
+        charts=capture.charts,
+        tables=capture.tables,
+        narratives=capture.narratives,
+        notes=capture.notes,
+        methodology_notes=methodology_notes,
     )
     req = PdfReportRequest(
         page_id=active_page,
