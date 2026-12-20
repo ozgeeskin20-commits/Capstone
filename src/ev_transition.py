@@ -631,6 +631,9 @@ _HTML_TEMPLATE = r"""<!doctype html>
     doc.addEventListener("click", onDocumentClick, true);
 
     return {
+      // Denetleyiciyi kuran bileşen iframe'i. Streamlit bu iframe'i sayfa
+      // değişiminde yeniden oluşturursa eski dinleyiciler çalışmaz hâle gelir.
+      ownerFrame: parentWin === window ? null : window.frameElement,
       setDuration(nextMs) {
         const parsed = Number(nextMs);
         if (Number.isFinite(parsed) && parsed >= 400) {
@@ -655,14 +658,27 @@ _HTML_TEMPLATE = r"""<!doctype html>
   }
 
   const existingController = parentWin[CONTROLLER_KEY];
-  if (existingController && doc.getElementById(OVERLAY_ID)) {
+  // Mevcut denetleyici yalnızca onu kuran iframe hâlâ sayfadaysa yeniden kullanılır.
+  // Streamlit bileşen iframe'ini yeniden oluşturduğunda eski iframe'in olay
+  // dinleyicileri tarayıcı tarafından artık çağrılmaz; bu durumda yeniden kurulur.
+  const ownerFrame = existingController ? existingController.ownerFrame : null;
+  const ownerAlive = !!ownerFrame && ownerFrame.isConnected === true;
+  if (existingController && ownerAlive && doc.getElementById(OVERLAY_ID)) {
     existingController.setDuration(INITIAL_DURATION_MS);
     return;
   }
 
   if (existingController && typeof existingController.destroy === "function") {
-    existingController.destroy();
+    try {
+      existingController.destroy();
+    } catch (_err) {
+      // Eski iframe bağlamı kapanmış olabilir; kalıntıları elle temizle.
+    }
   }
+  const staleOverlay = doc.getElementById(OVERLAY_ID);
+  if (staleOverlay) staleOverlay.remove();
+  const staleStyle = doc.getElementById(STYLE_ID);
+  if (staleStyle) staleStyle.remove();
 
   parentWin[CONTROLLER_KEY] = mountController(INITIAL_DURATION_MS);
 })();

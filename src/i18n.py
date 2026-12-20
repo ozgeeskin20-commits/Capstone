@@ -682,10 +682,11 @@ section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-press
 """
 
 
-def render_language_switch(st_module: Any) -> str:
-    """Kenar çubuğundaki dil seçicisini çizer ve seçili dili döndürür."""
+def render_language_switch(st_module: Any, show_label: bool = True) -> str:
+    """Dil seçicisini çizer ve seçili dili döndürür (üst çubukta etiketsiz kullanılır)."""
     st_module.markdown(_SWITCH_CSS, unsafe_allow_html=True)
-    st_module.markdown('<div class="sidebar-lang-label">Dil / Language</div>', unsafe_allow_html=True)
+    if show_label:
+        st_module.markdown('<div class="sidebar-lang-label">Dil / Language</div>', unsafe_allow_html=True)
     choice = st_module.segmented_control(
         "Dil / Language",
         options=list(LANGUAGES.keys()),

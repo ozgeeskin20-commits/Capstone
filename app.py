@@ -204,7 +204,8 @@ def _compute_historical_delta() -> Optional[Dict[str, Any]]:
 
 
 # ------------------------------------------------------------------------------
-# Sol Gezinme Paneli (Koyu Lacivert #102B3A — Yalnızca Gezinme Menüsü)
+# Üst Gezinme Çubuğu (Marka + Dil Seçici + Yatay Sayfa Sekmeleri)
+# Sol kenar çubuğu yalnızca geliştirici modunda (Geliştirici Araçları) görünür.
 # ------------------------------------------------------------------------------
 NAV_PAGES = [
     "Genel Bakış",
@@ -220,20 +221,26 @@ NAV_PAGES = [
     "Elektrikli Araç Pazarı",
 ]
 
-with st.sidebar:
-    st.markdown(
-        '<div class="sidebar-wordmark">'
-        '<span class="sidebar-wordmark-dot"></span>'
-        '<span class="sidebar-wordmark-text">EV Intelligence</span>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-    render_language_switch(st)
+with st.container(key="app_topbar"):
+    _brand_col, _lang_col = st.columns([5, 1], vertical_alignment="center")
+    with _brand_col:
+        st.markdown(
+            '<div class="topbar-brand">'
+            '<span class="topbar-brand-mark"></span>'
+            '<span class="topbar-brand-name">EV Intelligence</span>'
+            '<span class="topbar-brand-divider"></span>'
+            '<span class="topbar-brand-tagline">Türkiye Şarj Piyasası Analitiği</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    with _lang_col:
+        render_language_switch(st, show_label=False)
     active_page = st.radio(
         "Gezinme",
         options=NAV_PAGES,
         index=0,
         key="active_nav_page",
+        horizontal=True,
         label_visibility="collapsed",
     )
 

@@ -75,7 +75,7 @@ def get_app_css() -> str:
     font-size: 14px;
 }
 header[data-testid="stHeader"] {
-    background: transparent !important;
+    background: var(--surface) !important;
     height: 16px !important;
     min-height: 16px !important;
     border: none !important;
@@ -253,6 +253,188 @@ section[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div:nth-child(11
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M14 7h7v7'/%3E%3C/svg%3E");
 }
 
+/* ==========================================================================
+   Üst Gezinme Çubuğu: tam genişlik beyaz başlık, marka, dil seçici ve
+   yatay metin sekmeleri (aktif sayfada turkuaz alt çizgi). Kaydırırken üstte kalır.
+   ========================================================================== */
+/* Streamlit, anahtarlı kapsayıcıyı kendi yüksekliğindeki bir sarmalayıcıya koyar;
+   yapışkan konum bu yüzden sarmalayıcıya uygulanır. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-app_topbar),
+.st-key-app_topbar:not([data-testid="stLayoutWrapper"] > .st-key-app_topbar) {
+    position: sticky;
+    top: 0;
+    z-index: 990;
+    background-color: var(--surface);
+    /* Beyaz zemini içerik kenarlarının dışına, tam ekran genişliğine taşır */
+    box-shadow: 0 0 0 100vmax var(--surface), 0 1px 0 100vmax var(--border);
+    clip-path: inset(0 -100vmax -1px -100vmax);
+    margin: -20px 0 4px 0;
+}
+.st-key-app_topbar {
+    padding: 6px 0 0 0;
+    gap: 2px !important;
+}
+.st-key-app_topbar div[data-testid="stHorizontalBlock"] {
+    gap: 12px;
+}
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.topbar-brand-mark {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--secondary-teal) 0%, var(--primary-teal) 100%);
+    flex-shrink: 0;
+}
+.topbar-brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+}
+.topbar-brand-divider {
+    width: 1px;
+    height: 18px;
+    background-color: var(--border);
+    flex-shrink: 0;
+}
+.topbar-brand-tagline {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Dil seçici: üst çubukta sağa yaslı, kompakt iki parçalı düğme */
+.st-key-app_topbar .st-key-lang {
+    display: flex;
+    justify-content: flex-end;
+}
+.st-key-app_topbar .st-key-lang [data-testid="stButtonGroup"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+}
+.st-key-app_topbar .st-key-lang [role="radiogroup"],
+.st-key-app_topbar .st-key-lang [data-testid="stButtonGroup"] > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
+    justify-content: flex-end;
+}
+.st-key-app_topbar .st-key-lang button {
+    min-height: 30px !important;
+    padding: 2px 12px !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    flex: 0 0 auto !important;
+}
+.st-key-app_topbar .st-key-lang button p {
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: var(--text-secondary) !important;
+}
+.st-key-app_topbar .st-key-lang button:hover {
+    background-color: #F1F5F8 !important;
+}
+.st-key-app_topbar .st-key-lang button[kind="segmented_controlActive"],
+.st-key-app_topbar .st-key-lang button[aria-checked="true"],
+.st-key-app_topbar .st-key-lang button[aria-pressed="true"] {
+    background-color: var(--primary-teal) !important;
+    border-color: var(--primary-teal) !important;
+}
+.st-key-app_topbar .st-key-lang button[kind="segmented_controlActive"] p,
+.st-key-app_topbar .st-key-lang button[aria-checked="true"] p,
+.st-key-app_topbar .st-key-lang button[aria-pressed="true"] p {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+/* Sayfa sekmeleri: yatay, simgesiz metin; dar ekranda ikinci satıra geçer.
+   DOM: radiogroup > div[data-selected] > label[stRadioOption] > (gizli input, daire, metin) */
+.st-key-active_nav_page {
+    width: 100% !important;
+}
+.st-key-active_nav_page [data-testid="stRadio"] {
+    width: 100%;
+}
+.st-key-active_nav_page [role="radiogroup"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 0 2px !important;
+    width: 100%;
+}
+.st-key-active_nav_page [role="radiogroup"] > div {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.st-key-active_nav_page [data-testid="stRadioOption"] {
+    margin: 0 !important;
+    padding: 8px 11px 10px 11px !important;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+}
+.st-key-active_nav_page [role="radiogroup"] > div:hover {
+    background-color: #F4F7FA;
+}
+/* Varsayılan radyo dairesini gizle (klavye erişimi gizli input ile korunur) */
+.st-key-active_nav_page [data-testid="stRadioOption"] > div > div:first-child {
+    display: none !important;
+}
+.st-key-active_nav_page [data-testid="stRadioOption"] p {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    margin: 0;
+    line-height: 1.3;
+    transition: color 0.15s ease;
+}
+.st-key-active_nav_page [role="radiogroup"] > div:hover p {
+    color: var(--text-primary);
+}
+.st-key-active_nav_page [role="radiogroup"] > div[data-selected="true"],
+.st-key-active_nav_page [role="radiogroup"] > div:has(input:checked) {
+    border-bottom-color: var(--primary-teal);
+}
+.st-key-active_nav_page [role="radiogroup"] > div[data-selected="true"] p,
+.st-key-active_nav_page [role="radiogroup"] > div:has(input:checked) p {
+    color: var(--primary-teal);
+    font-weight: 600;
+}
+/* Orta genişlikte (dizüstü) 11 sekmenin tek satıra sığması için sıkılaştırma */
+@media (max-width: 1420px) {
+    .st-key-active_nav_page [data-testid="stRadioOption"] {
+        padding: 8px 8px 10px 8px !important;
+    }
+    .st-key-active_nav_page [data-testid="stRadioOption"] p {
+        font-size: 13px;
+    }
+}
+
+/* Odak/basılı durumda Streamlit'in gri dolgusu ve çerçevesi kullanılmaz.
+   Klavyede ok tuşları seçimi değiştirdiği için turkuaz alt çizgi odak göstergesidir. */
+.st-key-active_nav_page [data-testid="stRadioOption"],
+.st-key-active_nav_page [data-testid="stRadioOption"][data-focused="true"],
+.st-key-active_nav_page [data-testid="stRadioOption"][data-focus-visible="true"],
+.st-key-active_nav_page [data-testid="stRadioOption"][data-hovered="true"],
+.st-key-active_nav_page [data-testid="stRadioOption"][data-pressed="true"] {
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 /* Single Compact Title Row (Replaces Redundant White Header Card) */
 .title-row {
     display: flex;
@@ -311,8 +493,8 @@ section[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div:nth-child(11
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: var(--surface);
     border: 1px solid var(--border) !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 2px rgba(16, 43, 58, 0.04), 0 2px 6px rgba(16, 43, 58, 0.03) !important;
     padding: 10px 14px !important;
 }
 
@@ -320,10 +502,10 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 div[data-testid="stMetric"] {
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 12px 16px;
     min-height: 92px;
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(16, 43, 58, 0.04), 0 2px 6px rgba(16, 43, 58, 0.03);
 }
 div[data-testid="stMetric"] label[data-testid="stMetricLabel"] {
     font-size: 12.5px;

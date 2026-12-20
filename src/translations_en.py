@@ -32,6 +32,7 @@ EXACT = {
 
     # --- Sayfa başlıkları --------------------------------------------------
     "Türkiye Şarj Piyasası": "Türkiye Charging Market",
+    "Türkiye Şarj Piyasası Analitiği": "Türkiye Charging Market Analytics",
     "Bölgesel Altyapı Analizi (81 İl)": "Regional Infrastructure Analysis (81 Provinces)",
     "Operatör Performans ve Ayak İzi Analizi": "Operator Performance & Footprint Analysis",
     "Piyasa Rekabet ve Yoğunlaşma Yapısı": "Market Competition & Concentration",

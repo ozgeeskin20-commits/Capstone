@@ -63,3 +63,16 @@ def test_render_ev_tab_transition_can_be_disabled(monkeypatch):
     assert called == []
     render_ev_tab_transition(duration_ms=3200, enabled=True)
     assert called == [True]
+
+
+def test_controller_is_remounted_when_its_iframe_is_replaced():
+    """Streamlit bileşen iframe'ini yeniden oluşturunca animasyon yeniden kurulmalı.
+
+    Hata kaydı: denetleyici, onu kuran iframe kaldırıldıktan sonra da yeniden
+    kullanılıyordu; ölü iframe'in dinleyicileri çağrılmadığı için animasyon
+    yalnızca ilk iki sayfa geçişinde oynuyordu.
+    """
+    html = build_ev_transition_html()
+    assert "ownerFrame: parentWin === window ? null : window.frameElement" in html
+    assert "ownerFrame.isConnected === true" in html
+    assert "existingController && ownerAlive && doc.getElementById(OVERLAY_ID)" in html

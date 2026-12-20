@@ -47,7 +47,7 @@ python -m streamlit run app.py
 
 Install the updated requirements before opening the redesigned dashboard. Streamlit 1.68.0 is the verified integration baseline for its navigation, chart sizing and metric controls. Normal mode hides internal developer tools; set `DASHBOARD_DEVELOPER_MODE=true` only when local diagnostic controls are needed.
 
-The interface is Turkish by default. A `Türkçe | English` switch at the top of the sidebar shows an English translation of all labels, notes, charts and tables, including English number formatting; `?lang=English` opens it directly. Translations live in `src/translations_en.py`. Untranslated text falls back to Turkish, and setting `DASHBOARD_I18N_REPORT` to a file path lists missing strings.
+Pages are opened from the tab bar in the sticky top header; the left sidebar only appears in developer mode for the developer tools. The interface is Turkish by default. A `Türkçe | English` switch at the top right of the header shows an English translation of all labels, notes, charts and tables, including English number formatting; `?lang=English` opens it directly. Translations live in `src/translations_en.py`. Untranslated text falls back to Turkish, and setting `DASHBOARD_I18N_REPORT` to a file path lists missing strings.
 
 The dashboard reads the newest stored observation by default. Stale/missing data, refreshes and the reload button do **not** enable live collection. Authorized local live collection requires both `DASHBOARD_ALLOW_LIVE_COLLECTION=true` and `EPDK_COLLECTION_ENABLED=true`; keep both unset in hosted deployments. The standalone collector retains its explicit collection gate.
 
