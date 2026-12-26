@@ -1,0 +1,13 @@
+{
+  "source_id": "worldbank_wdi",
+  "dataset_family": "macro_spatial_context",
+  "dataset_version": "wb-wdi-2026-12-22",
+  "sha256": "6a13f03f9f63fbcde1402f46485fad7ddb3b5e1cf2b1e257ae54fa07e960972d",
+  "size_bytes": 3049714,
+  "row_count": 10174,
+  "latest_published_observation_date": "2025",
+  "retrieved_at_utc": "2026-12-22T19:53:57.982362+00:00",
+  "published_at_utc": null,
+  "license": "CC BY 4.0",
+  "official_source_url": "https://api.worldbank.org/v2"
+}

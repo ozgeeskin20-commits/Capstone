@@ -1,0 +1,2 @@
+# Preserve exact byte sequences in SHA-256 verified global dataset snapshots across OS checkouts.
+data/global/** -text -whitespace

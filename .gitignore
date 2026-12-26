@@ -40,6 +40,9 @@ Google Colab Kodlar/
 data/raw/
 data/interim/
 data/processed/
+data/global/research_cache/
+data/global/**/*.zip
+data/global/**/*.parquet
 
 # --- Local Databases & SQLite Artifacts ---
 *.db

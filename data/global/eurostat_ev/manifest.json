@@ -1,0 +1,13 @@
+{
+  "source_id": "eurostat_ev",
+  "dataset_family": "market_macro",
+  "dataset_version": "eurostat-2026-12-17",
+  "sha256": "5b48a7d62a278a4ab629918fdbd31690c1e692eabad2c7f169c65af49a45daa1",
+  "size_bytes": 4717756,
+  "row_count": 14666,
+  "latest_published_observation_date": "2025",
+  "retrieved_at_utc": "2026-12-22T19:57:44.240105+00:00",
+  "published_at_utc": "2026-12-17T23:00:00+0100",
+  "license": "CC BY 4.0 (Eurostat copyright / EU open data notice)",
+  "official_source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+}

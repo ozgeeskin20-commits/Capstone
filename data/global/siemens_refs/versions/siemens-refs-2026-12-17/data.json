@@ -1,0 +1,80 @@
+[
+  {
+    "reference_id": "siemens-de-hochbahn-2024",
+    "customer_or_partner": "Hamburger Hochbahn AG",
+    "country_code": "DE",
+    "city_or_site": "Hamburg (Alsterdorf, Harburg II & 6 depot sites)",
+    "role_type": "fleet_customer",
+    "scope_summary": "Integrated e-bus depot charging equipment and software; 553 total charging points reported across 6 sites.",
+    "reported_charging_points": 553,
+    "published_at": "2024-09-16",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens press/reference milestones (2020-12-15, 2023-09-14, 2024-09-16).",
+    "is_complete_market_record": false
+  },
+  {
+    "reference_id": "siemens-gb-walworth-depot",
+    "customer_or_partner": "Transport UK London Bus (TfL Walworth Depot)",
+    "country_code": "GB",
+    "city_or_site": "London (Walworth Bus Depot)",
+    "role_type": "fleet_customer",
+    "scope_summary": "Turnkey depot charging hardware, substation, switchgear, busbar system, and DepotFinity software for 34 simultaneous e-buses.",
+    "reported_charging_points": null,
+    "published_at": "verified_public_case_study",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens eMobility customer reference.",
+    "is_complete_market_record": false
+  },
+  {
+    "reference_id": "siemens-gb-source-network",
+    "customer_or_partner": "Source (UK & Ireland)",
+    "country_code": "GB",
+    "city_or_site": "UK & Ireland corridor hubs",
+    "role_type": "cpo_operator",
+    "scope_summary": "High-power DC charging hardware (150 kW+ hubs) and lifecycle maintenance framework with field partners.",
+    "reported_charging_points": null,
+    "published_at": "verified_public_case_study",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens eMobility & Source partnership reference.",
+    "is_complete_market_record": false
+  },
+  {
+    "reference_id": "siemens-at-omv-kufstein",
+    "customer_or_partner": "OMV",
+    "country_code": "AT",
+    "city_or_site": "Kufstein (Brenner corridor)",
+    "role_type": "project_partner",
+    "scope_summary": "SICHARGE Flex high-power freight & passenger charging hub deployment along Brenner corridor.",
+    "reported_charging_points": null,
+    "published_at": "verified_public_case_study",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens eMobility case study.",
+    "is_complete_market_record": false
+  },
+  {
+    "reference_id": "siemens-nl-heliox-ebus",
+    "customer_or_partner": "Heliox (Siemens eMobility integration)",
+    "country_code": "NL",
+    "city_or_site": "Eindhoven & European eBus/eTruck depots",
+    "role_type": "equipment_supplier",
+    "scope_summary": "Heavy-duty eBus and eTruck fast-charging systems integrated into Siemens eMobility portfolio.",
+    "reported_charging_points": null,
+    "published_at": "verified_public_case_study",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens Heliox integration portfolio reference.",
+    "is_complete_market_record": false
+  },
+  {
+    "reference_id": "siemens-it-rollout",
+    "customer_or_partner": "Italian Public EV Fast-Charging Rollout",
+    "country_code": "IT",
+    "city_or_site": "Italy nationwide rollout",
+    "role_type": "project_partner",
+    "scope_summary": "Siemens eMobility selected as technology partner for fast-charging infrastructure expansion.",
+    "reported_charging_points": null,
+    "published_at": "verified_public_case_study",
+    "source_url": "https://www.siemens.com/et-ee/content/emobility-references/",
+    "source_note": "Public Siemens case announcement.",
+    "is_complete_market_record": false
+  }
+]

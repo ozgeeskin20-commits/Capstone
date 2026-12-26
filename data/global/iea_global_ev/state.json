@@ -1,0 +1,25 @@
+{
+  "source_id": "iea_global_ev",
+  "status": "ok",
+  "dataset_version": "iea-api-2025-2026-12-22",
+  "sha256": "9747497bcc3176ea0203c21a99ce69b91bdfc4bf0610d116e061d686b659eeda",
+  "etag": null,
+  "last_modified": null,
+  "row_count": 48282,
+  "latest_published_observation_date": "2035",
+  "last_successful_retrieval_utc": "2026-12-22T19:59:18.620093+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:59:18.620093+00:00",
+  "last_published_at_utc": "2025",
+  "active_data_file": "data.csv",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": [
+    {
+      "dataset_version": "iea-api-2025-2026-12-22",
+      "sha256": "325991900ecfc244e84a3fa94e6e790ab06a5f0dd3d9722a212bf9fcc8d3795b",
+      "row_count": 48282,
+      "latest_published_observation_date": "2035",
+      "superseded_at_utc": "2026-12-22T19:59:18.620093+00:00"
+    }
+  ]
+}

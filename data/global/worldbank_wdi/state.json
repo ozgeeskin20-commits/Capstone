@@ -1,0 +1,25 @@
+{
+  "source_id": "worldbank_wdi",
+  "status": "ok",
+  "dataset_version": "wb-wdi-2026-12-22",
+  "sha256": "6a13f03f9f63fbcde1402f46485fad7ddb3b5e1cf2b1e257ae54fa07e960972d",
+  "etag": null,
+  "last_modified": null,
+  "row_count": 10174,
+  "latest_published_observation_date": "2025",
+  "last_successful_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_published_at_utc": null,
+  "active_data_file": "data.csv",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": [
+    {
+      "dataset_version": "wb-wdi-2026-12-17",
+      "sha256": "06ab5666219305f936e95c93be1d9b027a2490b299e5bd7582792b8ec464f96d",
+      "row_count": 10174,
+      "latest_published_observation_date": "2025",
+      "superseded_at_utc": "2026-12-22T19:53:57.982362+00:00"
+    }
+  ]
+}

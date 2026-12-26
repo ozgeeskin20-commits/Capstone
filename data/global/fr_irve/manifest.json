@@ -1,0 +1,13 @@
+{
+  "source_id": "fr_irve",
+  "dataset_family": "market_macro",
+  "dataset_version": "fr-irve-2026-12-22",
+  "sha256": "917e14edece04e55c4f1013ddf5a7043bf9a1d06ffc153a3eeadae7b59f345d1",
+  "size_bytes": 6009,
+  "row_count": 11,
+  "latest_published_observation_date": "2026-12-22",
+  "retrieved_at_utc": "2026-12-22T19:53:57.982362+00:00",
+  "published_at_utc": "2026-12-22",
+  "license": "Licence Ouverte / Open Licence v2.0 (Etalab fr-lo)",
+  "official_source_url": "https://www.data.gouv.fr/api/1/datasets/base-nationale-des-irve-infrastructures-de-recharge-pour-vehicules-electriques/"
+}

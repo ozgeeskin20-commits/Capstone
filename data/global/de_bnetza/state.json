@@ -1,0 +1,17 @@
+{
+  "source_id": "de_bnetza",
+  "status": "ok",
+  "dataset_version": "de-bnetza-2026-12-08",
+  "sha256": "d108fdcc5810b0eb61f5b060b1163ca269ba4db630c44fd6b3fd28fcaa6f4327",
+  "etag": "\"18f68c234689dd1:0\"",
+  "last_modified": "Fri, 11 Dec 2026 08:03:42 GMT",
+  "row_count": 53,
+  "latest_published_observation_date": "2026-12-08",
+  "last_successful_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_published_at_utc": "2026-12-08",
+  "active_data_file": "data.csv",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": []
+}

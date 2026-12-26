@@ -1,0 +1,13 @@
+{
+  "source_id": "uk_dft_evci",
+  "dataset_family": "market_macro",
+  "dataset_version": "uk-dft-evci-2026-11-25",
+  "sha256": "dacd7d32ee81de3fc1c55d2976f3400db8b0205970218045a0f705384086b008",
+  "size_bytes": 39393,
+  "row_count": 101,
+  "latest_published_observation_date": "2026-10",
+  "retrieved_at_utc": "2026-12-22T19:53:57.982362+00:00",
+  "published_at_utc": "2026-11-25T09:30:05+00:00",
+  "license": "Open Government Licence v3.0 (OGL v3.0)",
+  "official_source_url": "https://www.gov.uk/government/statistical-data-sets/electric-vehicle-charging-infrastructure-statistics-data-tables-evci"
+}

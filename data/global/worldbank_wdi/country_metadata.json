@@ -1,0 +1,2172 @@
+{
+  "AW": {
+    "iso2": "AW",
+    "iso3": "ABW",
+    "name": "Aruba",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Oranjestad"
+  },
+  "AF": {
+    "iso2": "AF",
+    "iso3": "AFG",
+    "name": "Afghanistan",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Kabul"
+  },
+  "AO": {
+    "iso2": "AO",
+    "iso3": "AGO",
+    "name": "Angola",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Luanda"
+  },
+  "AL": {
+    "iso2": "AL",
+    "iso3": "ALB",
+    "name": "Albania",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Tirane"
+  },
+  "AD": {
+    "iso2": "AD",
+    "iso3": "AND",
+    "name": "Andorra",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Andorra la Vella"
+  },
+  "AE": {
+    "iso2": "AE",
+    "iso3": "ARE",
+    "name": "United Arab Emirates",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Abu Dhabi"
+  },
+  "AR": {
+    "iso2": "AR",
+    "iso3": "ARG",
+    "name": "Argentina",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Buenos Aires"
+  },
+  "AM": {
+    "iso2": "AM",
+    "iso3": "ARM",
+    "name": "Armenia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Yerevan"
+  },
+  "AS": {
+    "iso2": "AS",
+    "iso3": "ASM",
+    "name": "American Samoa",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Pago Pago"
+  },
+  "AG": {
+    "iso2": "AG",
+    "iso3": "ATG",
+    "name": "Antigua and Barbuda",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Saint John's"
+  },
+  "AU": {
+    "iso2": "AU",
+    "iso3": "AUS",
+    "name": "Australia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Canberra"
+  },
+  "AT": {
+    "iso2": "AT",
+    "iso3": "AUT",
+    "name": "Austria",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Vienna"
+  },
+  "AZ": {
+    "iso2": "AZ",
+    "iso3": "AZE",
+    "name": "Azerbaijan",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Baku"
+  },
+  "BI": {
+    "iso2": "BI",
+    "iso3": "BDI",
+    "name": "Burundi",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Bujumbura"
+  },
+  "BE": {
+    "iso2": "BE",
+    "iso3": "BEL",
+    "name": "Belgium",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Brussels"
+  },
+  "BJ": {
+    "iso2": "BJ",
+    "iso3": "BEN",
+    "name": "Benin",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Porto-Novo"
+  },
+  "BF": {
+    "iso2": "BF",
+    "iso3": "BFA",
+    "name": "Burkina Faso",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Ouagadougou"
+  },
+  "BD": {
+    "iso2": "BD",
+    "iso3": "BGD",
+    "name": "Bangladesh",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Dhaka"
+  },
+  "BG": {
+    "iso2": "BG",
+    "iso3": "BGR",
+    "name": "Bulgaria",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Sofia"
+  },
+  "BH": {
+    "iso2": "BH",
+    "iso3": "BHR",
+    "name": "Bahrain",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Manama"
+  },
+  "BS": {
+    "iso2": "BS",
+    "iso3": "BHS",
+    "name": "Bahamas, The",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Nassau"
+  },
+  "BA": {
+    "iso2": "BA",
+    "iso3": "BIH",
+    "name": "Bosnia and Herzegovina",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Sarajevo"
+  },
+  "BY": {
+    "iso2": "BY",
+    "iso3": "BLR",
+    "name": "Belarus",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Minsk"
+  },
+  "BZ": {
+    "iso2": "BZ",
+    "iso3": "BLZ",
+    "name": "Belize",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Belmopan"
+  },
+  "BM": {
+    "iso2": "BM",
+    "iso3": "BMU",
+    "name": "Bermuda",
+    "region": "North America",
+    "region_id": "NAC",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Hamilton"
+  },
+  "BO": {
+    "iso2": "BO",
+    "iso3": "BOL",
+    "name": "Bolivia",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "La Paz"
+  },
+  "BR": {
+    "iso2": "BR",
+    "iso3": "BRA",
+    "name": "Brazil",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Brasilia"
+  },
+  "BB": {
+    "iso2": "BB",
+    "iso3": "BRB",
+    "name": "Barbados",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Bridgetown"
+  },
+  "BN": {
+    "iso2": "BN",
+    "iso3": "BRN",
+    "name": "Brunei Darussalam",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Bandar Seri Begawan"
+  },
+  "BT": {
+    "iso2": "BT",
+    "iso3": "BTN",
+    "name": "Bhutan",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Thimphu"
+  },
+  "BW": {
+    "iso2": "BW",
+    "iso3": "BWA",
+    "name": "Botswana",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Gaborone"
+  },
+  "CF": {
+    "iso2": "CF",
+    "iso3": "CAF",
+    "name": "Central African Republic",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Bangui"
+  },
+  "CA": {
+    "iso2": "CA",
+    "iso3": "CAN",
+    "name": "Canada",
+    "region": "North America",
+    "region_id": "NAC",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Ottawa"
+  },
+  "CH": {
+    "iso2": "CH",
+    "iso3": "CHE",
+    "name": "Switzerland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Bern"
+  },
+  "JG": {
+    "iso2": "JG",
+    "iso3": "CHI",
+    "name": "Channel Islands",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": ""
+  },
+  "CL": {
+    "iso2": "CL",
+    "iso3": "CHL",
+    "name": "Chile",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Santiago"
+  },
+  "CN": {
+    "iso2": "CN",
+    "iso3": "CHN",
+    "name": "China",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Beijing"
+  },
+  "CI": {
+    "iso2": "CI",
+    "iso3": "CIV",
+    "name": "Cote d'Ivoire",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Yamoussoukro"
+  },
+  "CM": {
+    "iso2": "CM",
+    "iso3": "CMR",
+    "name": "Cameroon",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Yaounde"
+  },
+  "CD": {
+    "iso2": "CD",
+    "iso3": "COD",
+    "name": "Congo, Dem. Rep.",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Kinshasa"
+  },
+  "CG": {
+    "iso2": "CG",
+    "iso3": "COG",
+    "name": "Congo, Rep.",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Brazzaville"
+  },
+  "CO": {
+    "iso2": "CO",
+    "iso3": "COL",
+    "name": "Colombia",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Bogota"
+  },
+  "KM": {
+    "iso2": "KM",
+    "iso3": "COM",
+    "name": "Comoros",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Moroni"
+  },
+  "CV": {
+    "iso2": "CV",
+    "iso3": "CPV",
+    "name": "Cabo Verde",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Praia"
+  },
+  "CR": {
+    "iso2": "CR",
+    "iso3": "CRI",
+    "name": "Costa Rica",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "San Jose"
+  },
+  "CU": {
+    "iso2": "CU",
+    "iso3": "CUB",
+    "name": "Cuba",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Havana"
+  },
+  "CW": {
+    "iso2": "CW",
+    "iso3": "CUW",
+    "name": "Curacao",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Willemstad"
+  },
+  "KY": {
+    "iso2": "KY",
+    "iso3": "CYM",
+    "name": "Cayman Islands",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "George Town"
+  },
+  "CY": {
+    "iso2": "CY",
+    "iso3": "CYP",
+    "name": "Cyprus",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Nicosia"
+  },
+  "CZ": {
+    "iso2": "CZ",
+    "iso3": "CZE",
+    "name": "Czechia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Prague"
+  },
+  "DE": {
+    "iso2": "DE",
+    "iso3": "DEU",
+    "name": "Germany",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Berlin"
+  },
+  "DJ": {
+    "iso2": "DJ",
+    "iso3": "DJI",
+    "name": "Djibouti",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Djibouti"
+  },
+  "DM": {
+    "iso2": "DM",
+    "iso3": "DMA",
+    "name": "Dominica",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Roseau"
+  },
+  "DK": {
+    "iso2": "DK",
+    "iso3": "DNK",
+    "name": "Denmark",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Copenhagen"
+  },
+  "DO": {
+    "iso2": "DO",
+    "iso3": "DOM",
+    "name": "Dominican Republic",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Santo Domingo"
+  },
+  "DZ": {
+    "iso2": "DZ",
+    "iso3": "DZA",
+    "name": "Algeria",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Algiers"
+  },
+  "EC": {
+    "iso2": "EC",
+    "iso3": "ECU",
+    "name": "Ecuador",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Quito"
+  },
+  "EG": {
+    "iso2": "EG",
+    "iso3": "EGY",
+    "name": "Egypt, Arab Rep.",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Cairo"
+  },
+  "ER": {
+    "iso2": "ER",
+    "iso3": "ERI",
+    "name": "Eritrea",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Asmara"
+  },
+  "ES": {
+    "iso2": "ES",
+    "iso3": "ESP",
+    "name": "Spain",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Madrid"
+  },
+  "EE": {
+    "iso2": "EE",
+    "iso3": "EST",
+    "name": "Estonia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Tallinn"
+  },
+  "ET": {
+    "iso2": "ET",
+    "iso3": "ETH",
+    "name": "Ethiopia",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Addis Ababa"
+  },
+  "FI": {
+    "iso2": "FI",
+    "iso3": "FIN",
+    "name": "Finland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Helsinki"
+  },
+  "FJ": {
+    "iso2": "FJ",
+    "iso3": "FJI",
+    "name": "Fiji",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Suva"
+  },
+  "FR": {
+    "iso2": "FR",
+    "iso3": "FRA",
+    "name": "France",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Paris"
+  },
+  "FO": {
+    "iso2": "FO",
+    "iso3": "FRO",
+    "name": "Faroe Islands",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Torshavn"
+  },
+  "FM": {
+    "iso2": "FM",
+    "iso3": "FSM",
+    "name": "Micronesia, Fed. Sts.",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Palikir"
+  },
+  "GA": {
+    "iso2": "GA",
+    "iso3": "GAB",
+    "name": "Gabon",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Libreville"
+  },
+  "GB": {
+    "iso2": "GB",
+    "iso3": "GBR",
+    "name": "United Kingdom",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "London"
+  },
+  "GE": {
+    "iso2": "GE",
+    "iso3": "GEO",
+    "name": "Georgia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Tbilisi"
+  },
+  "GH": {
+    "iso2": "GH",
+    "iso3": "GHA",
+    "name": "Ghana",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Accra"
+  },
+  "GI": {
+    "iso2": "GI",
+    "iso3": "GIB",
+    "name": "Gibraltar",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": ""
+  },
+  "GN": {
+    "iso2": "GN",
+    "iso3": "GIN",
+    "name": "Guinea",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Conakry"
+  },
+  "GM": {
+    "iso2": "GM",
+    "iso3": "GMB",
+    "name": "Gambia, The",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Banjul"
+  },
+  "GW": {
+    "iso2": "GW",
+    "iso3": "GNB",
+    "name": "Guinea-Bissau",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Bissau"
+  },
+  "GQ": {
+    "iso2": "GQ",
+    "iso3": "GNQ",
+    "name": "Equatorial Guinea",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Malabo"
+  },
+  "GR": {
+    "iso2": "GR",
+    "iso3": "GRC",
+    "name": "Greece",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Athens"
+  },
+  "GD": {
+    "iso2": "GD",
+    "iso3": "GRD",
+    "name": "Grenada",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Saint George's"
+  },
+  "GL": {
+    "iso2": "GL",
+    "iso3": "GRL",
+    "name": "Greenland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Nuuk"
+  },
+  "GT": {
+    "iso2": "GT",
+    "iso3": "GTM",
+    "name": "Guatemala",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Guatemala City"
+  },
+  "GU": {
+    "iso2": "GU",
+    "iso3": "GUM",
+    "name": "Guam",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Agana"
+  },
+  "GY": {
+    "iso2": "GY",
+    "iso3": "GUY",
+    "name": "Guyana",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Georgetown"
+  },
+  "HK": {
+    "iso2": "HK",
+    "iso3": "HKG",
+    "name": "Hong Kong SAR, China",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": ""
+  },
+  "HN": {
+    "iso2": "HN",
+    "iso3": "HND",
+    "name": "Honduras",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Tegucigalpa"
+  },
+  "HR": {
+    "iso2": "HR",
+    "iso3": "HRV",
+    "name": "Croatia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Zagreb"
+  },
+  "HT": {
+    "iso2": "HT",
+    "iso3": "HTI",
+    "name": "Haiti",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Port-au-Prince"
+  },
+  "HU": {
+    "iso2": "HU",
+    "iso3": "HUN",
+    "name": "Hungary",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Budapest"
+  },
+  "ID": {
+    "iso2": "ID",
+    "iso3": "IDN",
+    "name": "Indonesia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Jakarta"
+  },
+  "IM": {
+    "iso2": "IM",
+    "iso3": "IMN",
+    "name": "Isle of Man",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Douglas"
+  },
+  "IN": {
+    "iso2": "IN",
+    "iso3": "IND",
+    "name": "India",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "New Delhi"
+  },
+  "IE": {
+    "iso2": "IE",
+    "iso3": "IRL",
+    "name": "Ireland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Dublin"
+  },
+  "IR": {
+    "iso2": "IR",
+    "iso3": "IRN",
+    "name": "Iran, Islamic Rep.",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Tehran"
+  },
+  "IQ": {
+    "iso2": "IQ",
+    "iso3": "IRQ",
+    "name": "Iraq",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Baghdad"
+  },
+  "IS": {
+    "iso2": "IS",
+    "iso3": "ISL",
+    "name": "Iceland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Reykjavik"
+  },
+  "IL": {
+    "iso2": "IL",
+    "iso3": "ISR",
+    "name": "Israel",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": ""
+  },
+  "IT": {
+    "iso2": "IT",
+    "iso3": "ITA",
+    "name": "Italy",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Rome"
+  },
+  "JM": {
+    "iso2": "JM",
+    "iso3": "JAM",
+    "name": "Jamaica",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Kingston"
+  },
+  "JO": {
+    "iso2": "JO",
+    "iso3": "JOR",
+    "name": "Jordan",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Amman"
+  },
+  "JP": {
+    "iso2": "JP",
+    "iso3": "JPN",
+    "name": "Japan",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Tokyo"
+  },
+  "KZ": {
+    "iso2": "KZ",
+    "iso3": "KAZ",
+    "name": "Kazakhstan",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Astana"
+  },
+  "KE": {
+    "iso2": "KE",
+    "iso3": "KEN",
+    "name": "Kenya",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Nairobi"
+  },
+  "KG": {
+    "iso2": "KG",
+    "iso3": "KGZ",
+    "name": "Kyrgyz Republic",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Bishkek"
+  },
+  "KH": {
+    "iso2": "KH",
+    "iso3": "KHM",
+    "name": "Cambodia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Phnom Penh"
+  },
+  "KI": {
+    "iso2": "KI",
+    "iso3": "KIR",
+    "name": "Kiribati",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Tarawa"
+  },
+  "KN": {
+    "iso2": "KN",
+    "iso3": "KNA",
+    "name": "St. Kitts and Nevis",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Basseterre"
+  },
+  "KR": {
+    "iso2": "KR",
+    "iso3": "KOR",
+    "name": "Korea, Rep.",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Seoul"
+  },
+  "KW": {
+    "iso2": "KW",
+    "iso3": "KWT",
+    "name": "Kuwait",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Kuwait City"
+  },
+  "LA": {
+    "iso2": "LA",
+    "iso3": "LAO",
+    "name": "Lao PDR",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Vientiane"
+  },
+  "LB": {
+    "iso2": "LB",
+    "iso3": "LBN",
+    "name": "Lebanon",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Beirut"
+  },
+  "LR": {
+    "iso2": "LR",
+    "iso3": "LBR",
+    "name": "Liberia",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Monrovia"
+  },
+  "LY": {
+    "iso2": "LY",
+    "iso3": "LBY",
+    "name": "Libya",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Tripoli"
+  },
+  "LC": {
+    "iso2": "LC",
+    "iso3": "LCA",
+    "name": "St. Lucia",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Castries"
+  },
+  "LI": {
+    "iso2": "LI",
+    "iso3": "LIE",
+    "name": "Liechtenstein",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Vaduz"
+  },
+  "LK": {
+    "iso2": "LK",
+    "iso3": "LKA",
+    "name": "Sri Lanka",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Colombo"
+  },
+  "LS": {
+    "iso2": "LS",
+    "iso3": "LSO",
+    "name": "Lesotho",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Maseru"
+  },
+  "LT": {
+    "iso2": "LT",
+    "iso3": "LTU",
+    "name": "Lithuania",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Vilnius"
+  },
+  "LU": {
+    "iso2": "LU",
+    "iso3": "LUX",
+    "name": "Luxembourg",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Luxembourg"
+  },
+  "LV": {
+    "iso2": "LV",
+    "iso3": "LVA",
+    "name": "Latvia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Riga"
+  },
+  "MO": {
+    "iso2": "MO",
+    "iso3": "MAC",
+    "name": "Macao SAR, China",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": ""
+  },
+  "MF": {
+    "iso2": "MF",
+    "iso3": "MAF",
+    "name": "St. Martin (French part)",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Marigot"
+  },
+  "MA": {
+    "iso2": "MA",
+    "iso3": "MAR",
+    "name": "Morocco",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Rabat"
+  },
+  "MC": {
+    "iso2": "MC",
+    "iso3": "MCO",
+    "name": "Monaco",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Monaco"
+  },
+  "MD": {
+    "iso2": "MD",
+    "iso3": "MDA",
+    "name": "Moldova",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Chisinau"
+  },
+  "MG": {
+    "iso2": "MG",
+    "iso3": "MDG",
+    "name": "Madagascar",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Antananarivo"
+  },
+  "MV": {
+    "iso2": "MV",
+    "iso3": "MDV",
+    "name": "Maldives",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Male"
+  },
+  "MX": {
+    "iso2": "MX",
+    "iso3": "MEX",
+    "name": "Mexico",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Mexico City"
+  },
+  "MH": {
+    "iso2": "MH",
+    "iso3": "MHL",
+    "name": "Marshall Islands",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Majuro"
+  },
+  "MK": {
+    "iso2": "MK",
+    "iso3": "MKD",
+    "name": "North Macedonia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Skopje"
+  },
+  "ML": {
+    "iso2": "ML",
+    "iso3": "MLI",
+    "name": "Mali",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Bamako"
+  },
+  "MT": {
+    "iso2": "MT",
+    "iso3": "MLT",
+    "name": "Malta",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Valletta"
+  },
+  "MM": {
+    "iso2": "MM",
+    "iso3": "MMR",
+    "name": "Myanmar",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Naypyidaw"
+  },
+  "ME": {
+    "iso2": "ME",
+    "iso3": "MNE",
+    "name": "Montenegro",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Podgorica"
+  },
+  "MN": {
+    "iso2": "MN",
+    "iso3": "MNG",
+    "name": "Mongolia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Ulaanbaatar"
+  },
+  "MP": {
+    "iso2": "MP",
+    "iso3": "MNP",
+    "name": "Northern Mariana Islands",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Saipan"
+  },
+  "MZ": {
+    "iso2": "MZ",
+    "iso3": "MOZ",
+    "name": "Mozambique",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Maputo"
+  },
+  "MR": {
+    "iso2": "MR",
+    "iso3": "MRT",
+    "name": "Mauritania",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Nouakchott"
+  },
+  "MU": {
+    "iso2": "MU",
+    "iso3": "MUS",
+    "name": "Mauritius",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Port Louis"
+  },
+  "MW": {
+    "iso2": "MW",
+    "iso3": "MWI",
+    "name": "Malawi",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Lilongwe"
+  },
+  "MY": {
+    "iso2": "MY",
+    "iso3": "MYS",
+    "name": "Malaysia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Kuala Lumpur"
+  },
+  "NA": {
+    "iso2": "NA",
+    "iso3": "NAM",
+    "name": "Namibia",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Windhoek"
+  },
+  "NC": {
+    "iso2": "NC",
+    "iso3": "NCL",
+    "name": "New Caledonia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Noum'ea"
+  },
+  "NE": {
+    "iso2": "NE",
+    "iso3": "NER",
+    "name": "Niger",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Niamey"
+  },
+  "NG": {
+    "iso2": "NG",
+    "iso3": "NGA",
+    "name": "Nigeria",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Abuja"
+  },
+  "NI": {
+    "iso2": "NI",
+    "iso3": "NIC",
+    "name": "Nicaragua",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Managua"
+  },
+  "NL": {
+    "iso2": "NL",
+    "iso3": "NLD",
+    "name": "Netherlands",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Amsterdam"
+  },
+  "NO": {
+    "iso2": "NO",
+    "iso3": "NOR",
+    "name": "Norway",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Oslo"
+  },
+  "NP": {
+    "iso2": "NP",
+    "iso3": "NPL",
+    "name": "Nepal",
+    "region": "South Asia",
+    "region_id": "SAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Kathmandu"
+  },
+  "NR": {
+    "iso2": "NR",
+    "iso3": "NRU",
+    "name": "Naoero",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Yaren District"
+  },
+  "NZ": {
+    "iso2": "NZ",
+    "iso3": "NZL",
+    "name": "New Zealand",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Wellington"
+  },
+  "OM": {
+    "iso2": "OM",
+    "iso3": "OMN",
+    "name": "Oman",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Muscat"
+  },
+  "PK": {
+    "iso2": "PK",
+    "iso3": "PAK",
+    "name": "Pakistan",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Islamabad"
+  },
+  "PA": {
+    "iso2": "PA",
+    "iso3": "PAN",
+    "name": "Panama",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Panama City"
+  },
+  "PE": {
+    "iso2": "PE",
+    "iso3": "PER",
+    "name": "Peru",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Lima"
+  },
+  "PH": {
+    "iso2": "PH",
+    "iso3": "PHL",
+    "name": "Philippines",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Manila"
+  },
+  "PW": {
+    "iso2": "PW",
+    "iso3": "PLW",
+    "name": "Palau",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Koror"
+  },
+  "PG": {
+    "iso2": "PG",
+    "iso3": "PNG",
+    "name": "Papua New Guinea",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Port Moresby"
+  },
+  "PL": {
+    "iso2": "PL",
+    "iso3": "POL",
+    "name": "Poland",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Warsaw"
+  },
+  "PR": {
+    "iso2": "PR",
+    "iso3": "PRI",
+    "name": "Puerto Rico (US)",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "San Juan"
+  },
+  "KP": {
+    "iso2": "KP",
+    "iso3": "PRK",
+    "name": "Korea, Dem. People's Rep.",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Pyongyang"
+  },
+  "PT": {
+    "iso2": "PT",
+    "iso3": "PRT",
+    "name": "Portugal",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Lisbon"
+  },
+  "PY": {
+    "iso2": "PY",
+    "iso3": "PRY",
+    "name": "Paraguay",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Asuncion"
+  },
+  "PS": {
+    "iso2": "PS",
+    "iso3": "PSE",
+    "name": "West Bank and Gaza",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": ""
+  },
+  "PF": {
+    "iso2": "PF",
+    "iso3": "PYF",
+    "name": "French Polynesia",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Papeete"
+  },
+  "QA": {
+    "iso2": "QA",
+    "iso3": "QAT",
+    "name": "Qatar",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Doha"
+  },
+  "RO": {
+    "iso2": "RO",
+    "iso3": "ROU",
+    "name": "Romania",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Bucharest"
+  },
+  "RU": {
+    "iso2": "RU",
+    "iso3": "RUS",
+    "name": "Russian Federation",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Moscow"
+  },
+  "RW": {
+    "iso2": "RW",
+    "iso3": "RWA",
+    "name": "Rwanda",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Kigali"
+  },
+  "SA": {
+    "iso2": "SA",
+    "iso3": "SAU",
+    "name": "Saudi Arabia",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Riyadh"
+  },
+  "SD": {
+    "iso2": "SD",
+    "iso3": "SDN",
+    "name": "Sudan",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Khartoum"
+  },
+  "SN": {
+    "iso2": "SN",
+    "iso3": "SEN",
+    "name": "Senegal",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Dakar"
+  },
+  "SG": {
+    "iso2": "SG",
+    "iso3": "SGP",
+    "name": "Singapore",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Singapore"
+  },
+  "SB": {
+    "iso2": "SB",
+    "iso3": "SLB",
+    "name": "Solomon Islands",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Honiara"
+  },
+  "SL": {
+    "iso2": "SL",
+    "iso3": "SLE",
+    "name": "Sierra Leone",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Freetown"
+  },
+  "SV": {
+    "iso2": "SV",
+    "iso3": "SLV",
+    "name": "El Salvador",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "San Salvador"
+  },
+  "SM": {
+    "iso2": "SM",
+    "iso3": "SMR",
+    "name": "San Marino",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "San Marino"
+  },
+  "SO": {
+    "iso2": "SO",
+    "iso3": "SOM",
+    "name": "Somalia, Fed. Rep.",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Mogadishu"
+  },
+  "RS": {
+    "iso2": "RS",
+    "iso3": "SRB",
+    "name": "Serbia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Belgrade"
+  },
+  "SS": {
+    "iso2": "SS",
+    "iso3": "SSD",
+    "name": "South Sudan",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Juba"
+  },
+  "ST": {
+    "iso2": "ST",
+    "iso3": "STP",
+    "name": "Sao Tome and Principe",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Sao Tome"
+  },
+  "SR": {
+    "iso2": "SR",
+    "iso3": "SUR",
+    "name": "Suriname",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Paramaribo"
+  },
+  "SK": {
+    "iso2": "SK",
+    "iso3": "SVK",
+    "name": "Slovak Republic",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Bratislava"
+  },
+  "SI": {
+    "iso2": "SI",
+    "iso3": "SVN",
+    "name": "Slovenia",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Ljubljana"
+  },
+  "SE": {
+    "iso2": "SE",
+    "iso3": "SWE",
+    "name": "Sweden",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Stockholm"
+  },
+  "SZ": {
+    "iso2": "SZ",
+    "iso3": "SWZ",
+    "name": "Eswatini",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Mbabane"
+  },
+  "SX": {
+    "iso2": "SX",
+    "iso3": "SXM",
+    "name": "Sint Maarten (Dutch part)",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Philipsburg"
+  },
+  "SC": {
+    "iso2": "SC",
+    "iso3": "SYC",
+    "name": "Seychelles",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Victoria"
+  },
+  "SY": {
+    "iso2": "SY",
+    "iso3": "SYR",
+    "name": "Syrian Arab Republic",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Damascus"
+  },
+  "TC": {
+    "iso2": "TC",
+    "iso3": "TCA",
+    "name": "Turks and Caicos Islands",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Grand Turk"
+  },
+  "TD": {
+    "iso2": "TD",
+    "iso3": "TCD",
+    "name": "Chad",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "N'Djamena"
+  },
+  "TG": {
+    "iso2": "TG",
+    "iso3": "TGO",
+    "name": "Togo",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Lome"
+  },
+  "TH": {
+    "iso2": "TH",
+    "iso3": "THA",
+    "name": "Thailand",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Bangkok"
+  },
+  "TJ": {
+    "iso2": "TJ",
+    "iso3": "TJK",
+    "name": "Tajikistan",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Dushanbe"
+  },
+  "TM": {
+    "iso2": "TM",
+    "iso3": "TKM",
+    "name": "Turkmenistan",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Ashgabat"
+  },
+  "TL": {
+    "iso2": "TL",
+    "iso3": "TLS",
+    "name": "Timor-Leste",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Dili"
+  },
+  "TO": {
+    "iso2": "TO",
+    "iso3": "TON",
+    "name": "Tonga",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Nuku'alofa"
+  },
+  "TT": {
+    "iso2": "TT",
+    "iso3": "TTO",
+    "name": "Trinidad and Tobago",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Port-of-Spain"
+  },
+  "TN": {
+    "iso2": "TN",
+    "iso3": "TUN",
+    "name": "Tunisia",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Tunis"
+  },
+  "TR": {
+    "iso2": "TR",
+    "iso3": "TUR",
+    "name": "Turkiye",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Ankara"
+  },
+  "TV": {
+    "iso2": "TV",
+    "iso3": "TUV",
+    "name": "Tuvalu",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Funafuti"
+  },
+  "TZ": {
+    "iso2": "TZ",
+    "iso3": "TZA",
+    "name": "Tanzania",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Dodoma"
+  },
+  "UG": {
+    "iso2": "UG",
+    "iso3": "UGA",
+    "name": "Uganda",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Kampala"
+  },
+  "UA": {
+    "iso2": "UA",
+    "iso3": "UKR",
+    "name": "Ukraine",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Kiev"
+  },
+  "UY": {
+    "iso2": "UY",
+    "iso3": "URY",
+    "name": "Uruguay",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Montevideo"
+  },
+  "US": {
+    "iso2": "US",
+    "iso3": "USA",
+    "name": "United States",
+    "region": "North America",
+    "region_id": "NAC",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Washington D.C."
+  },
+  "UZ": {
+    "iso2": "UZ",
+    "iso3": "UZB",
+    "name": "Uzbekistan",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Tashkent"
+  },
+  "VC": {
+    "iso2": "VC",
+    "iso3": "VCT",
+    "name": "St. Vincent and the Grenadines",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Kingstown"
+  },
+  "VE": {
+    "iso2": "VE",
+    "iso3": "VEN",
+    "name": "Venezuela, RB",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Caracas"
+  },
+  "VG": {
+    "iso2": "VG",
+    "iso3": "VGB",
+    "name": "British Virgin Islands",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Road Town"
+  },
+  "VI": {
+    "iso2": "VI",
+    "iso3": "VIR",
+    "name": "Virgin Islands (U.S.)",
+    "region": "Latin America & Caribbean",
+    "region_id": "LCN",
+    "income_level": "High income",
+    "income_level_id": "HIC",
+    "capital_city": "Charlotte Amalie"
+  },
+  "VN": {
+    "iso2": "VN",
+    "iso3": "VNM",
+    "name": "Viet Nam",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Hanoi"
+  },
+  "VU": {
+    "iso2": "VU",
+    "iso3": "VUT",
+    "name": "Vanuatu",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Port-Vila"
+  },
+  "WS": {
+    "iso2": "WS",
+    "iso3": "WSM",
+    "name": "Samoa",
+    "region": "East Asia & Pacific",
+    "region_id": "EAS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Apia"
+  },
+  "XK": {
+    "iso2": "XK",
+    "iso3": "XKX",
+    "name": "Kosovo",
+    "region": "Europe & Central Asia",
+    "region_id": "ECS",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Pristina"
+  },
+  "YE": {
+    "iso2": "YE",
+    "iso3": "YEM",
+    "name": "Yemen, Rep.",
+    "region": "Middle East, North Africa, Afghanistan & Pakistan",
+    "region_id": "MEA",
+    "income_level": "Low income",
+    "income_level_id": "LIC",
+    "capital_city": "Sana'a"
+  },
+  "ZA": {
+    "iso2": "ZA",
+    "iso3": "ZAF",
+    "name": "South Africa",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Upper middle income",
+    "income_level_id": "UMC",
+    "capital_city": "Pretoria"
+  },
+  "ZM": {
+    "iso2": "ZM",
+    "iso3": "ZMB",
+    "name": "Zambia",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Lusaka"
+  },
+  "ZW": {
+    "iso2": "ZW",
+    "iso3": "ZWE",
+    "name": "Zimbabwe",
+    "region": "Sub-Saharan Africa",
+    "region_id": "SSF",
+    "income_level": "Lower middle income",
+    "income_level_id": "LMC",
+    "capital_city": "Harare"
+  }
+}

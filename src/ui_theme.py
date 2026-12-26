@@ -435,7 +435,7 @@ section[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div:nth-child(11
 }
 .st-key-active_nav_page [data-testid="stRadioOption"] {
     margin: 0 !important;
-    padding: 8px 11px 10px 11px !important;
+    padding: 8px 9px 10px 9px !important;
     border-radius: 6px 6px 0 0;
     cursor: pointer;
 }

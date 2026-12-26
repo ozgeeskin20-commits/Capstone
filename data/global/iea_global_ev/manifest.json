@@ -1,0 +1,13 @@
+{
+  "source_id": "iea_global_ev",
+  "dataset_family": "market_macro",
+  "dataset_version": "iea-api-2025-2026-12-22",
+  "sha256": "9747497bcc3176ea0203c21a99ce69b91bdfc4bf0610d116e061d686b659eeda",
+  "size_bytes": 12732996,
+  "row_count": 48282,
+  "latest_published_observation_date": "2035",
+  "retrieved_at_utc": "2026-12-22T19:59:18.620093+00:00",
+  "published_at_utc": "2025",
+  "license": "CC BY 4.0",
+  "official_source_url": "https://api.iea.org/electric-vehicles"
+}

@@ -1,0 +1,17 @@
+{
+  "source_id": "uk_dft_evci",
+  "status": "ok",
+  "dataset_version": "uk-dft-evci-2026-11-25",
+  "sha256": "dacd7d32ee81de3fc1c55d2976f3400db8b0205970218045a0f705384086b008",
+  "etag": null,
+  "last_modified": null,
+  "row_count": 101,
+  "latest_published_observation_date": "2026-10",
+  "last_successful_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_published_at_utc": "2026-11-25T09:30:05+00:00",
+  "active_data_file": "data.csv",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": []
+}

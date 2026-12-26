@@ -47,6 +47,8 @@ from src.dashboard_controller import (
 )
 from src.investment_page import render_investment_page
 from src.market_demo_page import render_market_demo_page
+from src.global_market_page import render_global_market_page
+from src.forecast_page import render_forecast_page
 from src.page_pdf_controls import render_page_pdf_controls
 from src.report_recorder import begin_capture, end_capture
 from src.lifecycle_page import render_lifecycle_section
@@ -228,6 +230,8 @@ NAV_PAGES = [
     "Veri Kalitesi",
     "Yatırım Senaryoları",
     "Elektrikli Araç Pazarı",
+    "Global Pazar Analizi",
+    "Pazar ve Talep Tahmini",
 ]
 
 with st.container(key="app_topbar"):
@@ -479,12 +483,30 @@ PAGE_TITLES = {
     "Veri Kalitesi": "Veri Kalitesi ve İstasyon Kayıtları",
     "Yatırım Senaryoları": "Yatırım Senaryoları",
     "Elektrikli Araç Pazarı": "Elektrikli Araç Pazarı",
+    "Global Pazar Analizi": "Global EV Pazar ve Mekânsal Ekonomi Analizi",
+    "Pazar ve Talep Tahmini": "Pazar ve Talep Tahmini",
 }
 
 title_col, pdf_col = st.columns([5.2, 1.4], vertical_alignment="center")
 with title_col:
     if active_page == "Genel Bakış":
         st.markdown(f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>', unsafe_allow_html=True)
+    elif active_page == "Global Pazar Analizi":
+        st.markdown(
+            f'<div class="title-row">'
+            f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>'
+            f'<div class="obs-meta"><span>Küresel Doğrulanmış Kayıtlar</span></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    elif active_page == "Pazar ve Talep Tahmini":
+        st.markdown(
+            f'<div class="title-row">'
+            f'<h1 class="page-title">{PAGE_TITLES[active_page]}</h1>'
+            f'<div class="obs-meta"><span>Tahmin ve Geriye Dönük Test</span></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
     else:
         obs_text = (
             f'<span>Gözlem: <strong>{ts_display}</strong></span>'
@@ -2334,6 +2356,12 @@ elif active_page == "Yatırım Senaryoları":
 
 elif active_page == "Elektrikli Araç Pazarı":
     render_market_demo_page()
+
+elif active_page == "Global Pazar Analizi":
+    render_global_market_page()
+
+elif active_page == "Pazar ve Talep Tahmini":
+    render_forecast_page()
 
 else:
     q_cols = st.columns(4, gap="medium")

@@ -107,6 +107,8 @@ def test_actual_dashboard_refresh_filters_history_and_new_snapshot(archive_env, 
         "Veri Kalitesi",
         "Yatırım Senaryoları",
         "Elektrikli Araç Pazarı",
+        "Global Pazar Analizi",
+        "Pazar ve Talep Tahmini",
     ]
     assert not any("Yeniden Yükle" in button.label for button in app.button)
     assert len(app.get("plotly_chart")) >= 5

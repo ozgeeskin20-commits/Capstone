@@ -1,0 +1,25 @@
+{
+  "source_id": "siemens_refs",
+  "status": "ok",
+  "dataset_version": "siemens-refs-2026-12-22",
+  "sha256": "d2ba5476bad25a005455549070f2a2eadfc655f79a34c4d3f3c3b74649ab7573",
+  "etag": null,
+  "last_modified": null,
+  "row_count": 10,
+  "latest_published_observation_date": "2026-09-30",
+  "last_successful_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:53:57.982362+00:00",
+  "last_published_at_utc": null,
+  "active_data_file": "data.json",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": [
+    {
+      "dataset_version": "siemens-refs-2026-12-17",
+      "sha256": "f47c74e6fabdc50572891d75f3d0f9d1fb1a216d273113f00b566386bf4b2668",
+      "row_count": 6,
+      "latest_published_observation_date": "2024-09-16",
+      "superseded_at_utc": "2026-12-22T19:53:57.982362+00:00"
+    }
+  ]
+}

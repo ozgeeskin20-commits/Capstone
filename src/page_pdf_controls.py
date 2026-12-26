@@ -35,6 +35,8 @@ STATION_FILTER_INDEPENDENT_PAGES = {
     "Tarihsel Analiz",
     "Yatırım Senaryoları",
     "Elektrikli Araç Pazarı",
+    "Global Pazar Analizi",
+    "Pazar ve Talep Tahmini",
 }
 
 
@@ -72,6 +74,44 @@ def _build_scope_filters(
 ) -> List[Tuple[str, str]]:
     """Collects exact, page-appropriate filter and input summaries."""
     pairs: List[Tuple[str, str]] = []
+
+    if active_page == "Pazar ve Talep Tahmini":
+        pairs.append((
+            _tr("Kapsam", lang),
+            _tr("Doğrulanmış ulusal ve küresel zaman serileri (istasyon filtrelerinden bağımsızdır)", lang),
+        ))
+        if session_state.get("fc_country"):
+            pairs.append((_tr("Ülke / Piyasa", lang), str(session_state["fc_country"])))
+        if session_state.get("fc_vehicle_cat"):
+            pairs.append((_tr("Araç Kategorisi", lang), _tr(str(session_state["fc_vehicle_cat"]), lang)))
+        if session_state.get("fc_series_id"):
+            pairs.append((_tr("Tahmin Hedefi", lang), str(session_state["fc_series_id"])))
+        if session_state.get("fc_horizon") is not None:
+            pairs.append((_tr("Tahmin Ufku", lang), str(session_state["fc_horizon"])))
+        return pairs
+
+    if active_page == "Global Pazar Analizi":
+        pairs.append((
+            _tr("Kapsam", lang),
+            _tr("Küresel doğrulanmış EV pazarı ve mekânsal ekonomi verileri (istasyon filtrelerinden bağımsızdır)", lang),
+        ))
+        if session_state.get("gm_region"):
+            pairs.append((_tr("Bölge", lang), _tr(str(session_state["gm_region"]), lang)))
+        if session_state.get("gm_metric"):
+            pairs.append((_tr("Ölçüt", lang), _tr(str(session_state["gm_metric"]), lang)))
+        if session_state.get("gm_vehicle_cat"):
+            pairs.append((_tr("Araç Kategorisi", lang), _tr(str(session_state["gm_vehicle_cat"]), lang)))
+        if session_state.get("gm_powertrain"):
+            pairs.append((_tr("Güç Aktarım Tipi", lang), _tr(str(session_state["gm_powertrain"]), lang)))
+        if session_state.get("gm_year"):
+            pairs.append((_tr("Gözlem Yılı", lang), str(session_state["gm_year"])))
+        if session_state.get("gm_countries"):
+            pairs.append((_tr("Karşılaştırılan Ülkeler", lang), _fmt_list(session_state["gm_countries"], lang)))
+        if session_state.get("gm_siemens_status") and session_state.get("gm_siemens_status") != "Tümü":
+            pairs.append((_tr("Siemens Proje Durumu", lang), _tr(str(session_state["gm_siemens_status"]), lang)))
+        if session_state.get("gm_siemens_country") and session_state.get("gm_siemens_country") != "Tümü":
+            pairs.append((_tr("Siemens Referans Ülkesi", lang), str(session_state["gm_siemens_country"])))
+        return pairs
 
     if active_page == "Elektrikli Araç Pazarı":
         pairs.append((
@@ -206,6 +246,51 @@ def _build_data_period_and_notes(
         or "unknown"
     )
     obs_label = ts_display or ("Unknown date" if lang == "en" else "Tarih bilinmiyor")
+
+    if active_page == "Pazar ve Talep Tahmini":
+        from src.forecasting.series_catalog import compute_forecast_data_signature
+
+        fc_sig = compute_forecast_data_signature()
+        sid = session_state.get("fc_series_id") or "-"
+        hor = session_state.get("fc_horizon") or "-"
+        if lang == "en":
+            period = f"Validated local snapshots · Series: {sid} · Horizon: {hor}"
+            notes = [
+                "Evaluation: Chronological rolling-origin backtesting (FPP3 tscv) compares identical origins with a multi-step purge gap between selection and holdout targets.",
+                "Uncertainty & Short Series: Short series without >=6 purged holdout origins and >=20 observations are labeled Exploratory with prediction intervals suppressed.",
+                "Scope Integrity: Historical training uses observed snapshots only (never IEA projections); market sales, stock, infrastructure, and electricity consumption do not represent hourly station occupancy.",
+            ]
+        else:
+            period = f"Doğrulanmış yerel veri anlık görüntüleri · Seri: {sid} · Ufuk: {hor}"
+            notes = [
+                "Değerlendirme: Kronolojik rolling-origin geriye dönük test (FPP3 tscv), seçim ve holdout hedefleri arasında çok adımlı arındırma boşluğu koruyarak tüm modelleri aynı köklerde karşılaştırır.",
+                "Belirsizlik ve Kısa Seriler: En az 6 arındırılmış holdout kaynağı ve 20 gözlem bulunmayan kısa seriler Keşifsel olarak işaretlenir ve tahmin aralıkları bastırılır.",
+                "Kapsam Bütünlüğü: Model eğitimi yalnızca gerçekleşmiş gözlemleri kullanır (IEA projeksiyonları hariçtir); satış, park, altyapı ve elektrik tüketimi saatlik istasyon doluluğu değildir.",
+            ]
+        fingerprint = f"forecast:{fc_sig}:{sid}:{hor}:{session_state.get('fc_country')}:{session_state.get('fc_comp_countries')}"
+        return period, fingerprint, notes
+
+    if active_page == "Global Pazar Analizi":
+        from src.global_intelligence import compute_global_data_signature
+
+        g_sig = compute_global_data_signature()
+        yr = session_state.get("gm_year") or "-"
+        if lang == "en":
+            period = f"Global validated datasets · Selected year: {yr}"
+            notes = [
+                "Sources: IEA Global EV Data Explorer, Eurostat, World Bank (WDI), UK DfT (EVCI), Germany BNetzA, France data.gouv.fr (IRVE), and public Siemens announcements.",
+                "Scientific comparability: Official Eurostat registers take precedence over IEA for European vehicle stock/registrations without summing overlapping sources; missing values are never zero-filled.",
+                "Spatial economics: Derived per-capita and per-GDP indicators require matching observation years and reflect observational relationships only (not causality).",
+            ]
+        else:
+            period = f"Küresel doğrulanmış veri setleri · Seçili yıl: {yr}"
+            notes = [
+                "Kaynaklar: IEA Global EV Data Explorer, Eurostat, Dünya Bankası (WDI), Birleşik Krallık DfT (EVCI), Almanya BNetzA, Fransa data.gouv.fr (IRVE) ve kamuya açık Siemens duyuruları.",
+                "Bilimsel karşılaştırılabilirlik: Avrupa araç parkı ve tescillerinde Eurostat önceliklidir; çakışan kaynaklar toplanmaz ve eksik değerler sıfır ile doldurulmaz.",
+                "Mekânsal ekonomi: Kişi başı ve GSYİH oranları eşleşen gözlem yıllarına dayanır ve nedensellik değil gözlemsel ilişki gösterir.",
+            ]
+        fingerprint = f"global:{g_sig}:{yr}:{session_state.get('gm_metric')}:{session_state.get('gm_vehicle_cat')}:{session_state.get('gm_powertrain')}"
+        return period, fingerprint, notes
 
     if active_page == "Elektrikli Araç Pazarı":
         sm = session_state.get("market_demo_start_month") or "2025-01"

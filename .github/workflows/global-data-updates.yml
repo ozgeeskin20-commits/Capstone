@@ -1,0 +1,82 @@
+name: Global EV Data Updates
+
+# Additive scheduled collection workflow for verified international EV data sources.
+# Strictly separated from Türkiye daily EPDK and monthly ODMD/EPDK workflows.
+#
+# DISABLED BY DEFAULT:
+# Set repository variable GLOBAL_DATA_UPDATES_ENABLED=true on the default branch (`develop`)
+# only after explicit owner review and approval.
+
+on:
+  schedule:
+    # Weekly Monday 06:00 UTC check; runner skips sources not yet due per check_interval_hours
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Comma-separated source IDs or 'all'"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: global-data-updates
+  cancel-in-progress: false
+
+jobs:
+  update-global-datasets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Remains disabled until explicitly approved and enabled via repository variable
+    if: vars.GLOBAL_DATA_UPDATES_ENABLED == 'true'
+
+    steps:
+      - name: Check out develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run autonomous global EV data updates
+        env:
+          GLOBAL_DATA_UPDATES_ENABLED: ${{ vars.GLOBAL_DATA_UPDATES_ENABLED }}
+          # Optional gated credentials if provisioned later via GitHub Secrets:
+          ACN_DATA_API_TOKEN: ${{ secrets.ACN_DATA_API_TOKEN }}
+          TUIK_CLIENT_ID: ${{ secrets.TUIK_CLIENT_ID }}
+          TUIK_CLIENT_SECRET: ${{ secrets.TUIK_CLIENT_SECRET }}
+        run: |
+          python -m src.global_data.update_runner --live --respect-schedule --sources "${{ github.event.inputs.sources || 'all' }}"
+
+      - name: Upload global alerts or candidate Siemens announcements when present
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: global-data-diagnostics
+          path: |
+            data/global/alerts.jsonl
+            data/global/siemens_refs/candidate_announcements.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Commit verified global dataset updates only when changed
+        run: |
+          git config user.name "global-ev-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/global
+          if git diff --staged --quiet; then
+            echo "No verified global dataset changes; skipping commit."
+            exit 0
+          fi
+          git commit -m "data: update verified global EV datasets ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin develop
+          git push origin HEAD:develop

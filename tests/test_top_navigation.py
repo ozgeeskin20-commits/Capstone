@@ -26,6 +26,8 @@ NAV_PAGES = [
     "Veri Kalitesi",
     "Yatırım Senaryoları",
     "Elektrikli Araç Pazarı",
+    "Global Pazar Analizi",
+    "Pazar ve Talep Tahmini",
 ]
 
 

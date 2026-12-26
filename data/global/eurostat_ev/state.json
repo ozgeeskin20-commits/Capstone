@@ -1,0 +1,17 @@
+{
+  "source_id": "eurostat_ev",
+  "status": "ok",
+  "dataset_version": "eurostat-2026-12-17",
+  "sha256": "5b48a7d62a278a4ab629918fdbd31690c1e692eabad2c7f169c65af49a45daa1",
+  "etag": null,
+  "last_modified": null,
+  "row_count": 14666,
+  "latest_published_observation_date": "2025",
+  "last_successful_retrieval_utc": "2026-12-22T19:57:44.240105+00:00",
+  "last_attempted_retrieval_utc": "2026-12-22T19:57:44.240105+00:00",
+  "last_published_at_utc": "2026-12-17T23:00:00+0100",
+  "active_data_file": "data.csv",
+  "error_message": null,
+  "alert_required": false,
+  "revision_history": []
+}
