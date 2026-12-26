@@ -123,3 +123,36 @@ def test_page_figures_follow_the_filter(dashboard):
         "DC filtresi kurulu gücü değiştirmiyor; sayfa hâlâ filtrelenmemiş "
         "veriyi okuyor olabilir"
     )
+
+
+FLOAT_KEY = "scope_float_reset"
+
+
+@pytest.mark.parametrize("page", FILTERED_PAGES + ["Türkiye Haritası", "Veri Kalitesi", "Yatırım Senaryoları"])
+def test_reset_button_is_pinned_on_every_page_while_filtered(dashboard, page):
+    """
+    The pinned control must reach pages the scope banner does not cover.
+
+    A click on the Türkiye Haritası choropleth sets a filter from a page that
+    shows no banner, so without this the only way out would be the filter bar
+    at the top of whichever page the user happens to land on.
+    """
+    app = dashboard(page, filter_current_type="DC")
+    assert [b for b in app.button if b.key == FLOAT_KEY], f"{page} sabit sıfırlama düğmesi sunmuyor"
+
+
+@pytest.mark.parametrize("page", ["Genel Bakış", "Rekabet Analizi", "Türkiye Haritası"])
+def test_no_pinned_button_without_a_filter(dashboard, page):
+    """Unfiltered is the ordinary state; it must carry no floating furniture."""
+    app = dashboard(page)
+    assert [b for b in app.button if b.key == FLOAT_KEY] == []
+
+
+def test_pinned_button_clears_every_filter(dashboard):
+    app = dashboard("Rekabet Analizi", filter_current_type="DC", filter_provinces=["İstanbul"])
+    button = next(b for b in app.button if b.key == FLOAT_KEY)
+    after = button.click().run()
+    assert not after.exception
+    assert after.session_state["filter_current_type"] == "Tümü"
+    assert list(after.session_state["filter_provinces"]) == []
+    assert not _banner_shown(after)

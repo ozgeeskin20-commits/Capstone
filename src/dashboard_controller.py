@@ -156,6 +156,97 @@ def describe_active_filters(
     return labels
 
 
+def point_value_by_index(values: List[Any]):
+    """Resolves a clicked chart point through its position in the plotted order.
+
+    Bars are labelled with shortened operator names, so the label carried by a
+    click cannot be matched back to the data; the position can. A point whose
+    index falls outside the plotted values resolves to None rather than raising,
+    because a figure can hold traces this mapping does not describe.
+    """
+    labels = [str(value) for value in values]
+
+    def resolve(point: Dict[str, Any]) -> Optional[str]:
+        index = point.get("point_index", point.get("point_number"))
+        if not isinstance(index, int) or isinstance(index, bool):
+            return None
+        if not 0 <= index < len(labels):
+            return None
+        return labels[index]
+
+    return resolve
+
+
+def point_value_by_location(code_to_name: Dict[Any, Any]):
+    """Resolves a clicked choropleth region through its province code.
+
+    A choropleth draws a grey base layer for all 81 provinces beneath the
+    observed one, so a position within a trace is ambiguous where the code is
+    not. Codes are zero-padded on both sides so that 6 and '06' agree.
+    """
+    lookup = {str(code).zfill(2): str(name) for code, name in code_to_name.items()}
+
+    def resolve(point: Dict[str, Any]) -> Optional[str]:
+        location = point.get("location")
+        if location is None:
+            return None
+        return lookup.get(str(location).zfill(2))
+
+    return resolve
+
+
+def selected_filter_values(
+    event: Optional[Dict[str, Any]],
+    resolve,
+    allowed: Optional[List[str]] = None,
+) -> List[str]:
+    """
+    Turns a Plotly selection event into the values a scope filter should hold.
+
+    Values outside `allowed` are dropped rather than written, so clicking a
+    province with no observed infrastructure, or the grey base layer of a map,
+    leaves the scope alone instead of emptying every page. Duplicates are
+    removed and the clicked order is kept. An empty result means the caller
+    should not write at all: an unrecognised click must not clear a filter the
+    user set deliberately.
+    """
+    points = (((event or {}).get("selection") or {}).get("points")) or []
+    permitted = None if allowed is None else {str(value) for value in allowed}
+    picked: List[str] = []
+    for point in points:
+        if not isinstance(point, dict):
+            continue
+        value = resolve(point)
+        if value is None or value in picked:
+            continue
+        if permitted is not None and value not in permitted:
+            continue
+        picked.append(value)
+    return picked
+
+
+def toggle_filter_values(
+    current: Optional[List[str]],
+    picked: List[str],
+) -> Optional[List[str]]:
+    """
+    Works out what a filter should hold after a chart click.
+
+    Clicking the same thing twice undoes it. Once a click has narrowed the page,
+    the chart that was clicked usually collapses to the single bar that was
+    chosen, so that bar is the nearest thing to hand when the user wants out
+    again — closer than the control that set it, which may be screens away.
+
+    Returns None when nothing should be written, so an unresolved click leaves a
+    deliberate selection alone; an empty list means clear the filter.
+    """
+    if not picked:
+        return None
+    if [str(value) for value in (current or [])] == picked:
+        return []
+    return picked
+
+
 def verify_snapshot_integrity(raw_bytes: bytes, expected_sha256: Optional[str]) -> Tuple[bool, Optional[str]]:
     """
     Verifies downloaded/stored snapshot bytes against the expected uncompressed SHA-256 hash.

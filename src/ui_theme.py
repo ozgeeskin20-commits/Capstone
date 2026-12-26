@@ -253,6 +253,60 @@ section[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div:nth-child(11
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M14 7h7v7'/%3E%3C/svg%3E");
 }
 
+/* Grafik tıklama ipucu: ekrandaki küçük, soluk yardımcı not. */
+.chart-click-hint {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    opacity: 0.85;
+    margin: 2px 0 0 0;
+}
+
+/* ==========================================================================
+   Yüzen Kapsam Sıfırlama Düğmesi: filtre etkinken görünür, ekranın sağ alt
+   köşesine sabitlenir. Kapsam bandı sayfanın başındadır; filtre bir grafiğe
+   tıklanarak kurulduğunda kullanıcı sayfanın ortasındadır ve bandı görmek için
+   yukarı kaydırmak zorunda kalır. Bu düğme kaydırmadan bağımsız erişilebilir.
+   ========================================================================== */
+/* Üst çubukta olduğu gibi, Streamlit anahtarlı kapsayıcıyı kendi yüksekliğinde
+   bir sarmalayıcıya koyar; sabit konum bu yüzden sarmalayıcıya uygulanır. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-scope_float),
+.st-key-scope_float:not([data-testid="stLayoutWrapper"] > .st-key-scope_float) {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: auto !important;
+    z-index: 995;
+}
+.st-key-scope_float button {
+    border-radius: 999px;
+    border: 1px solid var(--primary-teal);
+    background: var(--primary-teal);
+    padding: 9px 20px;
+    box-shadow: 0 8px 22px rgba(16, 43, 58, 0.30);
+}
+.st-key-scope_float button:hover,
+.st-key-scope_float button:focus {
+    background: var(--primary-navy);
+    border-color: var(--primary-navy);
+}
+.st-key-scope_float button p {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 13.5px;
+    white-space: nowrap;
+}
+/* Dar ekranlarda içeriğin üstüne binmemesi için ortalanır ve küçülür. */
+@media (max-width: 640px) {
+    [data-testid="stLayoutWrapper"]:has(> .st-key-scope_float),
+    .st-key-scope_float:not([data-testid="stLayoutWrapper"] > .st-key-scope_float) {
+        right: 12px;
+        bottom: 12px;
+    }
+    .st-key-scope_float button { padding: 7px 14px; }
+    .st-key-scope_float button p { font-size: 12.5px; }
+}
+
 /* ==========================================================================
    Üst Gezinme Çubuğu: tam genişlik beyaz başlık, marka, dil seçici ve
    yatay metin sekmeleri (aktif sayfada turkuaz alt çizgi). Kaydırırken üstte kalır.

@@ -36,7 +36,15 @@ from src.auto_collector import (
     parse_manifest_timestamp,
     run_auto_collection,
 )
-from src.dashboard_controller import describe_active_filters, filter_dataset, handle_file_upload
+from src.dashboard_controller import (
+    describe_active_filters,
+    filter_dataset,
+    handle_file_upload,
+    point_value_by_index,
+    point_value_by_location,
+    selected_filter_values,
+    toggle_filter_values,
+)
 from src.investment_page import render_investment_page
 from src.market_demo_page import render_market_demo_page
 from src.page_pdf_controls import render_page_pdf_controls
@@ -80,6 +88,7 @@ from src.metrics import (
     get_operator_socket_ranking,
 )
 from src.regional_analytics import (
+    PROVINCE_CODE_TO_NAME,
     build_station_map_frame,
     compute_operator_province_presence,
     compute_province_summary,
@@ -705,6 +714,75 @@ def _render_scope_notice() -> None:
 
 
 # ------------------------------------------------------------------------------
+# Grafikten Filtreye: Tıklanan Nokta Kapsamı Daraltır
+# ------------------------------------------------------------------------------
+# Bir çubuğa veya ile tıklamak, filtre çubuğundan aynı seçimi yapmakla birebir aynı
+# şeyi yapar: oturum durumundaki filtreyi yazar. Böylece tıklama ayrı bir mekanizma
+# kurmaz, mevcut kapsamı kullanır ve tüm sayfalar, kapsam bandı ve sıfırlama düğmesi
+# hiçbir değişiklik gerektirmeden doğru çalışır.
+
+
+def _clickable_chart(fig, *, key: str, resolve, target: str, allowed: list, **kwargs) -> None:
+    """Renders a chart whose clicked points narrow the dashboard scope.
+
+    `target` is the session-state key the click writes, so a click sets exactly
+    the filter the matching control in the filter bar sets and every page, the
+    scope banner and the reset control react without knowing a chart was
+    involved. Writing happens in a selection callback, which Streamlit runs
+    before the widgets of the next run exist, so the filter controls bound to
+    the same keys accept the new value instead of raising. Selection is limited
+    to points: box and lasso would let one drag rewrite the scope with a dozen
+    values the user never meant to pick.
+    """
+
+    def _apply() -> None:
+        picked = selected_filter_values(st.session_state.get(key), resolve, allowed)
+        updated = toggle_filter_values(st.session_state.get(target), picked)
+        if updated is not None:
+            st.session_state[target] = updated
+
+    st.plotly_chart(
+        fig,
+        width="stretch",
+        theme=None,
+        config=PLOTLY_CONFIG,
+        key=key,
+        on_select=_apply,
+        selection_mode="points",
+        **kwargs,
+    )
+
+
+def _render_scope_reset_button() -> None:
+    """Pins a reset control to the corner of the viewport while a filter is active.
+
+    Rendered last and positioned by CSS, so it floats above whatever page is
+    showing rather than taking a place in any one of them.
+    """
+    if not _active_filter_labels():
+        return
+    with st.container(key="scope_float"):
+        st.button(
+            "✕  Filtreyi kaldır",
+            on_click=_reset_filters,
+            key="scope_float_reset",
+            help="Tüm filtreleri kaldırır ve sayfayı Türkiye geneline döndürür.",
+        )
+
+
+CLICK_HINT = "Tıklayınca sayfa o kapsama daralır; aynı yere tekrar tıklayınca geri açılır."
+
+
+def _click_hint() -> None:
+    """Notes that a chart is clickable, on screen only.
+
+    Carries a class the report recorder ignores: the hint is meaningless in a
+    printed report, where there is nothing to click.
+    """
+    st.markdown(f'<div class="chart-click-hint">{CLICK_HINT}</div>', unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------------------
 # Kapsam İmzasına Bağlı Analitik Hesaplama Önbelleği
 # ------------------------------------------------------------------------------
 filter_cache_key = (
@@ -783,6 +861,13 @@ if is_dev_mode:
 # SAYFA 1: GENEL BAKIŞ (Temiz İlk Ekran: Başlık -> Kapsam Filtreleri -> KPI -> Harita & Grafikler)
 # ==============================================================================
 begin_capture(active_page)
+
+# Kapsam daraltılmışken her sayfada erişilebilir kalan sıfırlama düğmesi. Sayfa
+# gövdelerinden önce çizilir: boş bir kapsam sayfayı st.stop() ile erken durdurduğunda
+# kullanıcının elinde çıkış yolu kalması gerekir. Konumu CSS ile sabitlendiği için
+# belgedeki sırası görünümünü etkilemez.
+_render_scope_reset_button()
+
 if active_page == "Genel Bakış":
     _render_scope_notice()
     if filtered_df.empty:
@@ -901,7 +986,14 @@ if active_page == "Genel Bakış":
                     metric_col="unique_sockets",
                     compact=True,
                 )
-                st.plotly_chart(fig_compact_map, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_compact_map,
+                    key="click_overview_map",
+                    resolve=point_value_by_location(PROVINCE_CODE_TO_NAME),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
 
         with m_right:
             with st.container(border=True):
@@ -952,8 +1044,15 @@ if active_page == "Genel Bakış":
                     fig_op.update_traces(texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False)
                     apply_plotly_theme(fig_op, height=340)
                     fig_op.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=42))
-                    st.plotly_chart(fig_op, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_op,
+                        key="click_overview_operator_sockets",
+                        resolve=point_value_by_index(op_plot["Operatör"].tolist()),
+                        target="filter_operators",
+                        allowed=available_operators,
+                    )
                     st.caption("Kaynak: EPDK · Operatör yüzdeleri ticari pazar payını veya kullanım oranını göstermez.")
+                    _click_hint()
                 else:
                     st.info("Operatör soket verisi bulunamadı.")
 
@@ -979,7 +1078,13 @@ if active_page == "Genel Bakış":
                     fig_opp.update_traces(texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False)
                     apply_plotly_theme(fig_opp, height=340)
                     fig_opp.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=48))
-                    st.plotly_chart(fig_opp, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_opp,
+                        key="click_overview_operator_power",
+                        resolve=point_value_by_index(op_pwr_plot["Operatör"].tolist()),
+                        target="filter_operators",
+                        allowed=available_operators,
+                    )
                     st.caption("Kaynak API yanıtında birim açıkça belirtilmemiştir; kW sektör kabulü olarak kullanılmıştır. kW* şebeke bağlantı kapasitesi değildir.")
                 else:
                     st.info("Operatör güç verisi bulunamadı.")
@@ -1005,7 +1110,14 @@ if active_page == "Genel Bakış":
                     fig_prov.update_traces(texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False)
                     apply_plotly_theme(fig_prov, height=330)
                     fig_prov.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=40))
-                    st.plotly_chart(fig_prov, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_prov,
+                        key="click_overview_provinces",
+                        resolve=point_value_by_index(top_provs["province_name"].tolist()),
+                        target="filter_provinces",
+                        allowed=available_provinces,
+                    )
+                    _click_hint()
                 else:
                     st.info("İl düzeyinde eşleşen altyapı bulunamadı.")
 
@@ -1157,7 +1269,14 @@ elif active_page == "Bölgesel Analiz":
                 fig_po.update_traces(texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False)
                 apply_plotly_theme(fig_po, height=340)
                 fig_po.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=40))
-                st.plotly_chart(fig_po, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_po,
+                    key="click_region_operators",
+                    resolve=point_value_by_index(p_top["operator_name"].tolist()),
+                    target="filter_operators",
+                    allowed=available_operators,
+                )
+                _click_hint()
             else:
                 st.info("Bu ilde eşleşen operatör kaydı bulunamadı.")
 
@@ -1185,7 +1304,14 @@ elif active_page == "Bölgesel Analiz":
                 )
                 apply_plotly_theme(fig_cmp, height=340)
                 fig_cmp.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-                st.plotly_chart(fig_cmp, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_cmp,
+                    key="click_region_compare",
+                    resolve=point_value_by_index(comp_df["province_name"].tolist()),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
 
     # İl Sıralaması & 81 İl Özet Tablosu
     with st.container(border=True):
@@ -1202,7 +1328,14 @@ elif active_page == "Bölgesel Analiz":
         )
         apply_plotly_theme(fig_rr, height=300)
         fig_rr.update_layout(coloraxis_showscale=False)
-        st.plotly_chart(fig_rr, width="stretch", theme=None, config=PLOTLY_CONFIG)
+        _clickable_chart(
+            fig_rr,
+            key="click_region_ranking",
+            resolve=point_value_by_index(top_ranked["province_name"].tolist()),
+            target="filter_provinces",
+            allowed=available_provinces,
+        )
+        _click_hint()
 
     with st.container(border=True):
         st.markdown('<div class="chart-heading">81 İl Altyapı Özet Tablosu</div>', unsafe_allow_html=True)
@@ -1330,7 +1463,14 @@ elif active_page == "Operatör Analizi":
                     metric_col="unique_sockets",
                     compact=True,
                 )
-                st.plotly_chart(fig_op_map, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_op_map,
+                    key="click_operator_map",
+                    resolve=point_value_by_location(PROVINCE_CODE_TO_NAME),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
 
         with om_right:
             with st.container(border=True):
@@ -1350,7 +1490,14 @@ elif active_page == "Operatör Analizi":
                     fig_opp_prov.update_traces(texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False)
                     apply_plotly_theme(fig_opp_prov, height=350)
                     fig_opp_prov.update_layout(yaxis=dict(autorange="reversed"), coloraxis_showscale=False, margin=dict(t=8, b=8, l=6, r=40))
-                    st.plotly_chart(fig_opp_prov, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_opp_prov,
+                        key="click_operator_provinces",
+                        resolve=point_value_by_index(top_op_provs["province_name"].tolist()),
+                        target="filter_provinces",
+                        allowed=available_provinces,
+                    )
+                    _click_hint()
                 else:
                     st.info("Bu operatör için il eşleşmesi bulunamadı.")
 
@@ -1518,7 +1665,14 @@ elif active_page == "Rekabet Analizi":
                 )
                 fig_pareto.update_yaxes(title_text="Pay (%)", secondary_y=False, range=[0, max(25, float(top20["share_pct"].max()) * 1.2)], automargin=True)
                 fig_pareto.update_yaxes(title_text="Kümülatif (%)", secondary_y=True, range=[0, 105], automargin=True)
-                st.plotly_chart(fig_pareto, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_pareto,
+                    key="click_competition_pareto",
+                    resolve=point_value_by_index(top20["operator_name"].tolist()),
+                    target="filter_operators",
+                    allowed=available_operators,
+                )
+                _click_hint()
 
     with cm_right:
         with st.container(border=True):
@@ -1541,7 +1695,14 @@ elif active_page == "Rekabet Analizi":
                 apply_plotly_theme(fig_hhi, height=360)
                 fig_hhi.update_layout(coloraxis_showscale=False, margin=dict(l=60, r=10, t=8, b=8))
                 fig_hhi.update_yaxes(automargin=True)
-                st.plotly_chart(fig_hhi, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_hhi,
+                    key="click_competition_hhi",
+                    resolve=point_value_by_index(top_pc["province_name"].tolist()),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
 
     with st.container(border=True):
         st.markdown('<div class="chart-heading">İl Bazlı Yoğunlaşma Tablosu ve Yorum Notları</div>', unsafe_allow_html=True)
@@ -1782,7 +1943,14 @@ elif active_page == "İstasyon Özellikleri":
                     fig_sp = px.bar(top_sp, x="province_name", y="İstasyon", color="Tür", barmode="stack", color_discrete_map={"Halka Açık": TOKENS["primary_teal"], "Özel": TOKENS["primary_navy"]})
                     apply_plotly_theme(fig_sp, height=300)
                     fig_sp.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-                    st.plotly_chart(fig_sp, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_sp,
+                        key="click_service_provinces",
+                        resolve=point_value_by_index(svc_prov.head(15)["province_name"].tolist()),
+                        target="filter_provinces",
+                        allowed=available_provinces,
+                    )
+                    _click_hint()
 
         with st.container(border=True):
             st.markdown('<div class="chart-heading">Operatör Bazlı Halka Açık / Özel Dağılımı (İlk 25)</div>', unsafe_allow_html=True)
@@ -1805,7 +1973,14 @@ elif active_page == "İstasyon Özellikleri":
                 gj_path = Path(__file__).resolve().parent / "data" / "reference" / "tr_provinces_81.geojson"
                 gj = _cached_turkey_geojson(str(gj_path), gj_path.stat().st_mtime_ns if gj_path.exists() else 0)
                 fig_gr_map = build_province_choropleth(gr_prov, geojson=gj, metric_label="Yeşil İstasyon", metric_col="green_stations", compact=True)
-                st.plotly_chart(fig_gr_map, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_gr_map,
+                    key="click_green_map",
+                    resolve=point_value_by_location(PROVINCE_CODE_TO_NAME),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
         with gm_r:
             with st.container(border=True):
                 st.markdown('<div class="chart-heading">Operatör Bazlı Yeşil İstasyon Karşılaştırması (İlk 15)</div>', unsafe_allow_html=True)
@@ -1815,7 +1990,14 @@ elif active_page == "İstasyon Özellikleri":
                     fig_go = px.bar(top_go, x="Yeşil (Kaynak Beyanlı)", y="Kısa", orientation="h", color_discrete_sequence=[TOKENS["secondary_teal"]], hover_name="operator_name", hover_data={"Kısa": False, "Toplam İstasyon": True, "Yeşil Oranı (%)": True}, labels={"Kısa": ""})
                     apply_plotly_theme(fig_go, height=340)
                     fig_go.update_layout(yaxis=dict(autorange="reversed"))
-                    st.plotly_chart(fig_go, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                    _clickable_chart(
+                        fig_go,
+                        key="click_green_operators",
+                        resolve=point_value_by_index(top_go["operator_name"].tolist()),
+                        target="filter_operators",
+                        allowed=available_operators,
+                    )
+                    _click_hint()
         st.caption("Açıklama: Bu sınıflandırma EPDK kaynak beyanına (yesilSarjIstasyonuMu) dayanır; doğrulanmış yenilenebilir elektrik tüketimi, fiili karbon tasarrufu veya emisyon azaltımı anlamına gelmez.")
 
     elif attr_tab == "Marka Zekâsı":
@@ -1939,7 +2121,14 @@ elif active_page == "Türkiye Haritası":
                     metric_col=metric_col,
                     compact=False,
                 )
-                st.plotly_chart(fig_choro, width="stretch", theme=None, config=PLOTLY_CONFIG)
+                _clickable_chart(
+                    fig_choro,
+                    key="click_turkey_map",
+                    resolve=point_value_by_location(PROVINCE_CODE_TO_NAME),
+                    target="filter_provinces",
+                    allowed=available_provinces,
+                )
+                _click_hint()
                 st.caption("Kaynak: EPDK il verileri · Gri iller seçili kapsamda gözlenen kayıt bulunmadığını gösterir.")
 
                 if is_dev_mode and dev_show_reconciliation and reconciliation["all_reconciled"]:

@@ -31,6 +31,8 @@ _IGNORE_HTML_CLASSES = (
     "sidebar-wordmark",
     "sidebar-lang-label",
     "ev-transition",
+    # Etkileşim ipucu yalnızca ekranda anlamlıdır; basılı raporda tıklanacak bir şey yok.
+    "chart-click-hint",
 )
 
 
