@@ -238,6 +238,7 @@ def test_apptest_chart_error_shows_error_and_never_exposes_broken_pdf(isolated_s
     next(b for b in at.button if b.key == "pdf_prepare_btn").click().run()
     assert not at.exception
     assert "_ev_pdf_report_cache" not in at.session_state
+    assert len(at.error) == 1
     assert any("Simulated chart conversion failure" in e.value for e in at.error)
 
 
@@ -470,3 +471,58 @@ def test_apptest_investment_minimum_checkbox_reflected_in_pdf(isolated_station_s
     flat_text = " ".join(text.split())
     assert "Her İle En Az 1 Soket: Evet" in flat_text
     assert "investment_minimum" not in flat_text
+
+
+def test_kaleido_retry_recovers_fails_closed_and_pdf_metadata(monkeypatch):
+    """render_plotly_to_png retries once on transient Kaleido failure, fails closed if retry fails, and PDF has metadata."""
+    import src.pdf_report as pdf_mod
+
+    fig = go.Figure(go.Bar(x=["AC", "DC"], y=[10, 20]))
+    valid_png = _tiny_valid_png()
+
+    # 1. Transient failure on first attempt -> restart & succeed on second attempt
+    attempts = {"export": 0, "restarts": 0}
+
+    def fake_ensure(force_restart: bool = False):
+        if force_restart:
+            attempts["restarts"] += 1
+
+    def flaky_export(_fig, width, height, scale):
+        attempts["export"] += 1
+        if attempts["export"] == 1:
+            raise RuntimeError("Simulated dead Kaleido browser")
+        return valid_png
+
+    monkeypatch.setattr(pdf_mod, "_ensure_kaleido_sync_server", fake_ensure)
+    monkeypatch.setattr(pdf_mod, "_export_plotly_png_once", flaky_export)
+    png_bytes = pdf_mod.render_plotly_to_png(fig, "Test Chart")
+    assert png_bytes.startswith(b"\x89PNG")
+    assert attempts["export"] == 2
+    assert attempts["restarts"] == 1
+
+    # 2. Persistent failure on both attempts -> fail closed with PdfChartRenderError
+    def always_fail(_fig, width, height, scale):
+        raise RuntimeError("Persistent Kaleido error")
+
+    monkeypatch.setattr(pdf_mod, "_export_plotly_png_once", always_fail)
+    with pytest.raises(PdfChartRenderError):
+        pdf_mod.render_plotly_to_png(fig, "Broken Chart")
+
+    # 3. Generated PDF includes standard reader metadata
+    cap = ReportCapture(page_id="Genel Bakış")
+    cap.record_metric("Toplam İstasyon", "100", None)
+    req = PdfReportRequest(
+        page_id="Genel Bakış",
+        page_title="Genel Bakış",
+        lang="tr",
+        data_period="26.12.2026",
+        scope_filters=[],
+        capture=cap,
+        generated_at="26.12.2026 16:30",
+    )
+    pdf_bytes = generate_pdf_report(req, chart_renderer=lambda _f, _t: valid_png)
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+        meta = doc.metadata or {}
+    assert meta.get("title") == "Genel Bakış"
+    assert meta.get("author") == "EV Intelligence"
+    assert meta.get("subject") == "26.12.2026"

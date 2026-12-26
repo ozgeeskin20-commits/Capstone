@@ -21,6 +21,7 @@ import io
 import json
 import re
 import tempfile
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -543,17 +544,42 @@ def _prepare_print_figure(figure: Any) -> Tuple[go.Figure, int, int]:
     return fig, export_w, export_h
 
 
-def _ensure_kaleido_sync_server() -> None:
-    """Starts Kaleido's reusable sync browser server once to avoid per-chart subprocess churn."""
+_KALEIDO_LOCK = threading.Lock()
+
+
+def _ensure_kaleido_sync_server(force_restart: bool = False) -> None:
+    """Starts (or cleanly restarts) Kaleido's reusable sync browser server."""
     try:
         import kaleido
 
+        if force_restart:
+            stop_fn = getattr(kaleido, "stop_sync_server", None)
+            if callable(stop_fn):
+                try:
+                    stop_fn(silence_warnings=True)
+                except Exception:
+                    pass
         start_fn = getattr(kaleido, "start_sync_server", None)
         if callable(start_fn):
             start_fn(silence_warnings=True)
     except Exception:
-        # Fall back cleanly to Plotly's default to_image handling (still fails closed below)
         pass
+
+
+def _export_plotly_png_once(fig: go.Figure, width: int, height: int, scale: int) -> bytes:
+    """Exports a single Plotly figure to PNG bytes using Kaleido's sync server when available."""
+    try:
+        import kaleido
+
+        calc_fn = getattr(kaleido, "calc_fig_sync", None)
+        if callable(calc_fn):
+            return calc_fn(
+                fig.to_plotly_json(),
+                opts={"format": "png", "width": width, "height": height, "scale": scale},
+            )
+    except ImportError:
+        pass
+    return fig.to_image(format="png", width=width, height=height, scale=scale)
 
 
 def render_plotly_to_png(
@@ -561,19 +587,32 @@ def render_plotly_to_png(
     title: str = "",
     scale: int = 2,
 ) -> bytes:
-    """Converts a Plotly figure to crisp PNG bytes via Kaleido; fails closed on error."""
-    try:
-        _ensure_kaleido_sync_server()
-        fig, width, height = _prepare_print_figure(figure)
-        png_bytes = fig.to_image(format="png", width=width, height=height, scale=scale)
-    except Exception as exc:
-        label = title or "Plotly"
-        raise PdfChartRenderError(f"Grafik PNG dönüşümü başarısız ({label}): {exc}") from exc
+    """Converts a Plotly figure to crisp PNG bytes via Kaleido; thread-safe & fail-closed.
 
-    if not isinstance(png_bytes, (bytes, bytearray)) or len(png_bytes) < 256 or not bytes(png_bytes).startswith(b"\x89PNG\r\n\x1a\n"):
-        label = title or "Plotly"
-        raise PdfChartRenderError(f"Grafik geçerli PNG çıktısı üretmedi ({label}).")
-    return bytes(png_bytes)
+    Serializes browser access with `_KALEIDO_LOCK` and performs one clean browser-server
+    restart retry if a stale/crashed headless browser causes a transient failure.
+    """
+    fig, width, height = _prepare_print_figure(figure)
+    last_exc: Optional[Exception] = None
+    with _KALEIDO_LOCK:
+        for attempt in range(2):
+            try:
+                _ensure_kaleido_sync_server(force_restart=(attempt == 1))
+                png_bytes = _export_plotly_png_once(fig, width=width, height=height, scale=scale)
+                if (
+                    isinstance(png_bytes, (bytes, bytearray))
+                    and len(png_bytes) >= 256
+                    and bytes(png_bytes).startswith(b"\x89PNG\r\n\x1a\n")
+                ):
+                    return bytes(png_bytes)
+                last_exc = PdfChartRenderError(f"Grafik geçerli PNG çıktısı üretmedi ({title or 'Plotly'}).")
+            except Exception as exc:
+                last_exc = exc
+
+    label = title or "Plotly"
+    if isinstance(last_exc, PdfChartRenderError):
+        raise last_exc
+    raise PdfChartRenderError(f"Grafik PNG dönüşümü başarısız ({label}): {last_exc}") from last_exc
 
 
 def _build_kpi_html(metrics: Sequence[Dict[str, str]], labels: Dict[str, str]) -> str:
@@ -1100,7 +1139,13 @@ def generate_pdf_report(
         )
         page.insert_htmlbox(ftr_rect, ftr_html, css=hf_css)
 
-    final_bytes = doc.tobytes(deflate=True, garbage=3)
+    doc.set_metadata({
+        "title": request.page_title,
+        "author": "EV Intelligence",
+        "creator": "EV Intelligence Dashboard",
+        "subject": request.data_period,
+    })
+    final_bytes = doc.tobytes(deflate=True, garbage=3, clean=True)
     doc.close()
 
     if not final_bytes.startswith(b"%PDF-"):

@@ -398,14 +398,15 @@ def render_page_pdf_controls(
                 file_name=cached["filename"],
                 mime="application/pdf",
                 key="pdf_download_btn",
-                use_container_width=True,
+                on_click="ignore",
+                width="stretch",
                 type="primary",
             )
         else:
             if st.button(
                 "PDF Raporu Hazırla",
                 key="pdf_prepare_btn",
-                use_container_width=True,
+                width="stretch",
             ):
                 try:
                     generator = pdf_generator or generate_pdf_report
@@ -421,18 +422,12 @@ def render_page_pdf_controls(
                     st.rerun()
                 except (PdfChartRenderError, PdfReportError) as exc:
                     st.session_state.pop(PDF_CACHE_KEY, None)
-                    st.session_state[PDF_ERROR_KEY] = {
-                        "state_hash": state_hash,
-                        "message": str(exc),
-                    }
-                    st.error(f"PDF raporu oluşturulamadı: {exc}")
+                    err_state = {"state_hash": state_hash, "message": str(exc)}
+                    st.session_state[PDF_ERROR_KEY] = err_state
                 except Exception as exc:
                     st.session_state.pop(PDF_CACHE_KEY, None)
-                    st.session_state[PDF_ERROR_KEY] = {
-                        "state_hash": state_hash,
-                        "message": str(exc),
-                    }
-                    st.error(f"PDF raporu oluşturulamadı: {exc}")
+                    err_state = {"state_hash": state_hash, "message": str(exc)}
+                    st.session_state[PDF_ERROR_KEY] = err_state
 
         if isinstance(err_state, dict) and err_state.get("message") and cached is None:
             st.error(f"PDF raporu oluşturulamadı: {err_state['message']}")
