@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-28",
+  "snapshot_id": "20261228_070243_ea0b4b",
+  "timestamp_utc": "2026-12-28T07:02:43.941812+00:00",
+  "source_sha256": "a47cccf96c0c32fe2eb05271c12addc418d36ae627badf48e91fb40a28a99eab",
+  "daily_sha256": "176db20d25242c0c57107e76a624a35146d0de1d905b8a1f92b61426e0167eb0",
+  "daily_rows": 17448,
+  "power_sha256": "7137375dc8311ddebd386b4dcf154a0981c8a6c497fe64edc8e5d270ee1b8927",
+  "power_rows": 1534,
+  "power_unit_verified": false
+}
