@@ -519,5 +519,28 @@
     "geography": "TR",
     "scope": "commercial_charging_sockets",
     "ev_stock_source": "TÜİK, EPDK raporunda aktarılmıştır"
+  },
+  {
+    "month": "2026-11",
+    "ev_stock": 520918,
+    "sockets": 50694,
+    "ac": 28506,
+    "dc": 22188,
+    "power_mw": 4071,
+    "energy_mwh": 90318,
+    "source_report": "2026-11",
+    "source_url": "https://www.epdk.gov.tr/Detay/DownloadDocument?id=wrwT/ZA81ac=",
+    "source_sha256": "857a98ef8047a465dbbff327b66d514d8ca59ad1ccef70a1882ed46a7ed81925",
+    "source_pages": {
+      "ev_stock": 3,
+      "sockets": 5,
+      "ac": 5,
+      "dc": 5,
+      "power_mw": 17,
+      "energy_mwh": 10
+    },
+    "geography": "TR",
+    "scope": "commercial_charging_sockets",
+    "ev_stock_source": "TÜİK, EPDK raporunda aktarılmıştır"
   }
 ]
